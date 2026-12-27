@@ -1,0 +1,235 @@
+'use client';
+
+import { ANALYTICS_CONFIG, PRODUCTION_HOSTNAMES } from './site-config';
+import { initConsentDefaults, isAnalyticsConsented } from './consent';
+
+export type AnalyticsEventName =
+  | 'whatsapp_click'
+  | 'call_click'
+  | 'booking_click'
+  | 'directions_click'
+  | 'review_click'
+  | 'offer_click'
+  | 'generate_lead'
+  | 'page_view'
+  | 'scroll_depth'
+  | 'engaged_time'
+  | 'service_view'
+  | 'service_category_filter'
+  | 'gallery_item_open';
+
+export type AnalyticsParamValue = string | number | boolean | undefined;
+export type AnalyticsParams = Record<string, AnalyticsParamValue>;
+
+const DEV_PREVIEW_SUFFIXES = [
+  '.workers.dev',
+  '.pages.dev',
+  '.trycloudflare.com',
+  '.vercel.app',
+  '.netlify.app',
+];
+
+const PII_BLOCKLIST_KEYS = new Set([
+  'name',
+  'full_name',
+  'customer',
+  'customer_name',
+  'client',
+  'client_name',
+  'phone',
+  'mobile',
+  'tel',
+  'telephone',
+  'email',
+  'mail',
+  'address',
+  'notes',
+  'message',
+  'text',
+  'comment',
+]);
+
+const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+const PHONE_PATTERN = /\+?\d[\d\s()-]{6,}\d/;
+const GTM_ID_PATTERN = /^GTM-[A-Z0-9]+$/i;
+const GA_ID_PATTERN = /^G-[A-Z0-9]+$/i;
+
+const recentEventTimestamps = new Map<string, number>();
+let lastTrackedPageKey = '';
+
+export function isProductionHostname(hostname: string): boolean {
+  const normalized = hostname.toLowerCase().trim();
+  return (PRODUCTION_HOSTNAMES as readonly string[]).includes(normalized);
+}
+
+export function isDevOrPreviewHostname(hostname: string): boolean {
+  const normalized = hostname.toLowerCase().trim();
+  if (!normalized || normalized === 'localhost' || normalized === '127.0.0.1' || normalized === '::1') {
+    return true;
+  }
+  return DEV_PREVIEW_SUFFIXES.some((suffix) => normalized.endsWith(suffix));
+}
+
+export function isGtmPreviewDebugSession(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('gtm_debug') || params.get('fresh_gtm_preview') === '1') {
+      window.sessionStorage.setItem('fresh_gtm_preview', '1');
+      return true;
+    }
+    return window.sessionStorage.getItem('fresh_gtm_preview') === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function isExternalAnalyticsEligible(): boolean {
+  if (typeof window === 'undefined') return false;
+  const hasGtm = Boolean(ANALYTICS_CONFIG.gtmContainerId && GTM_ID_PATTERN.test(ANALYTICS_CONFIG.gtmContainerId));
+  const hasGa = Boolean(ANALYTICS_CONFIG.gaMeasurementId && GA_ID_PATTERN.test(ANALYTICS_CONFIG.gaMeasurementId));
+  if (!hasGtm && !hasGa) return false;
+
+  if (isGtmPreviewDebugSession()) return true;
+  if (process.env.NODE_ENV !== 'production') return false;
+  if (isDevOrPreviewHostname(window.location.hostname)) return false;
+
+  return isProductionHostname(window.location.hostname);
+}
+
+export function sanitizeAnalyticsParams(params?: AnalyticsParams): Record<string, string | number | boolean> {
+  if (!params) return {};
+  const clean: Record<string, string | number | boolean> = {};
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null) continue;
+    const lowerKey = key.toLowerCase();
+    if (PII_BLOCKLIST_KEYS.has(lowerKey)) continue;
+
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) continue;
+      if (EMAIL_PATTERN.test(trimmed) || PHONE_PATTERN.test(trimmed)) continue;
+      clean[key] = trimmed.slice(0, 120);
+    } else if (typeof value === 'number' || typeof value === 'boolean') {
+      clean[key] = value;
+    }
+  }
+
+  return clean;
+}
+
+export function loadExternalAnalytics(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (!isExternalAnalyticsEligible()) return;
+  if (window.__freshGtmLoaded) return;
+
+  initConsentDefaults();
+
+  const gtmId = ANALYTICS_CONFIG.gtmContainerId;
+  const gaId = ANALYTICS_CONFIG.gaMeasurementId;
+  window.__freshGtmLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+
+  if (gtmId && GTM_ID_PATTERN.test(gtmId)) {
+    window.dataLayer.push({
+      'gtm.start': Date.now(),
+      event: 'gtm.js',
+    });
+    const script = document.createElement('script');
+    script.id = 'fresh-gtm-script';
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+    document.head.appendChild(script);
+    return;
+  }
+
+  if (gaId && GA_ID_PATTERN.test(gaId)) {
+    const script = document.createElement('script');
+    script.id = 'fresh-ga4-script';
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(script);
+    window.gtag?.('js', new Date());
+    window.gtag?.('config', gaId, { send_page_view: false });
+  }
+}
+
+function sendFirstPartyBeacon(eventName: AnalyticsEventName, params: Record<string, string | number | boolean>) {
+  if (typeof window === 'undefined') return;
+  if (window.location.pathname.startsWith('/admin')) return;
+  if (!isAnalyticsConsented()) return;
+
+  const payload = JSON.stringify({
+    eventName,
+    pagePath: window.location.pathname,
+    source: typeof params.source === 'string' ? params.source : '',
+    serviceId: typeof params.service_id === 'string' ? params.service_id : '',
+    metadata: params,
+  });
+
+  try {
+    if (typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([payload], { type: 'application/json' });
+      navigator.sendBeacon('/api/track', blob);
+    } else {
+      void fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true,
+      });
+    }
+  } catch {
+    // Never block UI interactions if analytics beacon fails
+  }
+}
+
+export function trackEvent(eventName: AnalyticsEventName, params?: AnalyticsParams): void {
+  if (typeof window === 'undefined') return;
+
+  const cleanParams = sanitizeAnalyticsParams(params);
+  const dedupeKey = `${eventName}:${String(cleanParams.source ?? '')}:${String(cleanParams.service_id ?? '')}`;
+  const now = Date.now();
+  const lastTime = recentEventTimestamps.get(dedupeKey) ?? 0;
+  if (now - lastTime < 400) return;
+  recentEventTimestamps.set(dedupeKey, now);
+
+  sendFirstPartyBeacon(eventName, cleanParams);
+
+  if (!isExternalAnalyticsEligible()) return;
+
+  const gaEventName = eventName === 'page_view' ? 'fresh_page_view' : eventName;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: gaEventName,
+    ...cleanParams,
+    analytics_consent: isAnalyticsConsented() ? 'granted' : 'denied',
+    debug_mode: isGtmPreviewDebugSession(),
+  });
+}
+
+export function trackPageView(pathname: string, search = ''): void {
+  if (typeof window === 'undefined') return;
+  if (pathname.startsWith('/admin')) return;
+
+  const safeParams = new URLSearchParams();
+  if (search) {
+    const incoming = new URLSearchParams(search);
+    for (const [k, v] of incoming.entries()) {
+      const lower = k.toLowerCase();
+      if (lower.startsWith('utm_') || lower === 'gclid' || lower === 'fbclid') {
+        safeParams.set(k, v);
+      }
+    }
+  }
+  const safeSearch = safeParams.toString();
+  const dedupeKey = `${pathname}|${safeSearch}`;
+  if (lastTrackedPageKey === dedupeKey) return;
+  lastTrackedPageKey = dedupeKey;
+
+  trackEvent('page_view', {
+    page_path: safeSearch ? `${pathname}?${safeSearch}` : pathname,
+    page_title: document.title,
+  });
+}

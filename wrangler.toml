@@ -1,0 +1,26 @@
+name = "fresh-salon-staging"
+main = "src/worker.ts"
+compatibility_date = "2025-05-05"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+workers_dev = true
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fresh-salon-db"
+database_id = "REPLACE_WITH_FRESH_SALON_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FRESH_MEDIA"
+bucket_name = "fresh-salon-media"
+
+[vars]
+SITE_ENV = "staging"
+PRODUCTION_DOMAIN = "freshsalon.in"
+OLD_DOMAIN = "freshsaloon.in"
+DOMAIN_MIGRATION_REDIRECTS_ENABLED = "false"
+ADMIN_ALLOWED_EMAILS = "freshsaloon9257@gmail.com"
