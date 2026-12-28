@@ -21,23 +21,24 @@ const worker = {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const hostname = url.hostname.toLowerCase();
-    const prodDomain = (env.PRODUCTION_DOMAIN || 'freshsalon.in').toLowerCase().trim();
-    const oldDomain = (env.OLD_DOMAIN || 'freshsaloon.in').toLowerCase().trim();
+    const prodDomain = (env.PRODUCTION_DOMAIN || 'freshsaloon.in').toLowerCase().trim();
+    const oldDomain = (env.OLD_DOMAIN || '').toLowerCase().trim();
     const isProdSite =
       (hostname === prodDomain || hostname === `www.${prodDomain}`) &&
       env.SITE_ENV === 'production' &&
       !isStagingOrLocalHost(hostname);
 
-    // Optional old-domain (freshsaloon.in) -> new-domain (freshsalon.in) 301 migration
-    // Disabled by default until explicit user approval.
+    // Optional legacy -> target domain 301 migration (disabled by default until explicit cutover approval)
     if (
       env.DOMAIN_MIGRATION_REDIRECTS_ENABLED === 'true' &&
+      oldDomain &&
+      oldDomain !== prodDomain &&
       (hostname === oldDomain || hostname === `www.${oldDomain}`)
     ) {
       return Response.redirect(`https://${prodDomain}${url.pathname}${url.search}`, 301);
     }
 
-    // Redirect www.freshsalon.in -> https://freshsalon.in when production is active
+    // Redirect www -> apex when production is active on the configured domain
     if (isProdSite && (hostname === `www.${prodDomain}` || url.protocol === 'http:')) {
       return Response.redirect(`https://${prodDomain}${url.pathname}${url.search}`, 301);
     }

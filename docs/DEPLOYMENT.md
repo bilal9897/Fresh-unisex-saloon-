@@ -74,9 +74,11 @@ npm run preview:cf
 
 ## 4. Production Cutover Checklist (After Staging Approval Only)
 
+> Current active production domain is **`https://freshsaloon.in`**. Only migrate to `https://freshsalon.in` later once purchased and explicitly approved.
+
 1. Verify staging URL end-to-end (services editing, R2 uploads, booking submission, OAuth login, mobile/desktop responsiveness).
-2. Update `SITE_ENV = "production"` and `NEXT_PUBLIC_SITE_URL = "https://freshsalon.in"`.
-3. Update `GOOGLE_REDIRECT_URI` to `https://freshsalon.in/api/auth/google/callback` and add it in Google Cloud Console.
-4. Bind custom domain `freshsalon.in` and `www.freshsalon.in` to the Worker.
-5. Verify `/robots.txt` allows indexing and `/sitemap.xml` emits `https://freshsalon.in/...` URLs.
-6. Execute `docs/REDIRECT_MIGRATION_PLAN.md` only after explicit owner confirmation.
+2. Update `SITE_ENV = "production"` and `NEXT_PUBLIC_SITE_URL = "https://freshsaloon.in"` (centralized in `lib/site-config.ts` and `wrangler.toml`).
+3. Ensure `GOOGLE_REDIRECT_URI` matches the live origin (`https://freshsaloon.in/api/auth/google/callback`) and is authorized in Google Cloud Console.
+4. Bind custom domain `freshsaloon.in` and `www.freshsaloon.in` to the Worker.
+5. Verify `/robots.txt` allows indexing and `/sitemap.xml` emits `https://freshsaloon.in/...` URLs.
+6. Only later, if migrating to `freshsalon.in`, flip `NEXT_PUBLIC_SITE_URL` / `PRODUCTION_DOMAIN` and execute [REDIRECT_MIGRATION_PLAN.md](./REDIRECT_MIGRATION_PLAN.md) after explicit owner confirmation.

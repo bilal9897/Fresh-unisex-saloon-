@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Globe, Plus, Save, Trash2, ArrowRight, ShieldAlert } from 'lucide-react';
+import { SITE_URL } from '@/lib/site-config';
 import {
   RedirectRecord,
   SeoPageRecord,
@@ -45,7 +46,7 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
 
   // Redirect creation state
   const [newSourcePath, setNewSourcePath] = useState('');
-  const [newTargetUrl, setNewTargetUrl] = useState('https://freshsalon.in/');
+  const [newTargetUrl, setNewTargetUrl] = useState(`${SITE_URL}/`);
   const [newStatusCode, setNewStatusCode] = useState<301 | 302>(301);
   const [newNote, setNewNote] = useState('');
 
@@ -670,7 +671,7 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
             <div>
               <h2 className="text-lg font-medium text-white">Local SEO &amp; Open Graph Manager</h2>
               <p className="text-xs text-neutral-400">
-                Canonical base: <code className="text-neutral-200">https://freshsalon.in</code>
+                Canonical base: <code className="text-neutral-200">{SITE_URL}</code>
               </p>
             </div>
           </div>
@@ -767,7 +768,7 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
           <h2 className="text-lg font-medium text-white">301 / 302 Redirect Manager</h2>
           <p className="text-xs text-neutral-400 mt-1 flex items-center gap-1.5">
             <ShieldAlert className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            Domain migration rules from <code className="text-neutral-200">freshsaloon.in</code> stay paused until explicit cutover approval.
+            Future domain migration rules to <code className="text-neutral-200">freshsalon.in</code> remain paused until domain purchase &amp; cutover approval.
           </p>
         </div>
 
@@ -785,7 +786,7 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
           <div className="md:col-span-2">
             <label className={labelClass}>Target URL / Path</label>
             <input
-              placeholder="https://freshsalon.in/services"
+              placeholder={`${SITE_URL}/services`}
               className={inputClass}
               value={newTargetUrl}
               onChange={(e) => setNewTargetUrl(e.target.value)}

@@ -111,7 +111,7 @@ INSERT OR IGNORE INTO seo_pages (route_path, title, meta_description, canonical_
 ('/services', 'Services & Pricing | Fresh Salon — Fresh Unisex Saloon, Mangalore', 'Explore verified pricing for Haircuts, Shaving, Hair Treatments (Keratin, Botox, Smoothening), Face & Skin, Massage, and Grooming Packages at Fresh Salon, Balmatta, Mangalore.', '/services', 0, datetime('now')),
 ('/gallery', 'Lookbook & Work Gallery | Fresh Salon, Hampankatta, Mangalore', 'View real haircut transformations, beard sculpting photos, before-and-after results, and studio reels at Fresh Salon (Fresh Unisex Saloon), Mangalore.', '/gallery', 0, datetime('now')),
 ('/contact', 'Contact & Studio Location | Fresh Salon, Balmatta, Mangalore', 'Visit Fresh Salon (Fresh Unisex Saloon) Opposite Hotel Roopa, Balmatta Road, Hampankatta, Mangalore 575001. Open daily 8:30 AM – 9:00 PM. Call or WhatsApp +91 81979 25360.', '/contact', 0, datetime('now')),
-('/privacy', 'Privacy Policy & Cookie Preferences | Fresh Salon, Mangalore', 'Privacy notice, booking enquiry data handling, cookie consent controls, and analytics disclosures for Fresh Salon (https://freshsalon.in).', '/privacy', 0, datetime('now'));
+('/privacy', 'Privacy Policy & Cookie Preferences | Fresh Salon, Mangalore', 'Privacy notice, booking enquiry data handling, cookie consent controls, and analytics disclosures for Fresh Salon (https://freshsaloon.in).', '/privacy', 0, datetime('now'));
 
 -- Service Categories (5 verified categories from freshsaloon.in/services)
 INSERT OR IGNORE INTO service_categories (

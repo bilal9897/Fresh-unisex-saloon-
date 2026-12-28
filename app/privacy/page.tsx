@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getPublicSiteData, getSeoPage } from '@/lib/db';
-import { buildPageMetadata } from '@/lib/site-config';
+import { buildPageMetadata, SITE_URL } from '@/lib/site-config';
 import { buildBreadcrumbListNode, buildSalonNode, buildWebPageNode, buildWebSiteNode } from '@/lib/schema';
 import { PrivacyClient } from '@/components/salon/PrivacyClient';
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: seo?.title || 'Privacy Policy & Cookie Preferences | Fresh Salon, Mangalore',
     description:
       seo?.metaDescription ||
-      'Privacy notice, cookie consent controls, and analytics disclosures for Fresh Salon (https://freshsalon.in).',
+      `Privacy notice, cookie consent controls, and analytics disclosures for Fresh Salon (${SITE_URL}).`,
     path: '/privacy',
     noindex: seo?.noindex ?? false,
   });

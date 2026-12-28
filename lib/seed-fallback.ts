@@ -143,7 +143,7 @@ export const FALLBACK_SEO_PAGES: SeoPageRecord[] = [
     routePath: '/privacy',
     title: 'Privacy Policy & Cookie Preferences | Fresh Salon, Mangalore',
     metaDescription:
-      'Privacy notice, booking enquiry data handling, cookie consent controls, and analytics disclosures for Fresh Salon (https://freshsalon.in).',
+      'Privacy notice, booking enquiry data handling, cookie consent controls, and analytics disclosures for Fresh Salon (https://freshsaloon.in).',
     ogTitle: '',
     ogDescription: '',
     ogImage: '',

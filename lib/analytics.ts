@@ -19,6 +19,29 @@ export type AnalyticsEventName =
   | 'gallery_item_open';
 
 export type AnalyticsParamValue = string | number | boolean | undefined;
+
+export interface RuntimeAnalyticsConfig {
+  gtmContainerId?: string;
+  gaMeasurementId?: string;
+  clarityProjectId?: string;
+  siteUrl?: string;
+}
+
+let runtimeConfig: RuntimeAnalyticsConfig = {
+  gtmContainerId: ANALYTICS_CONFIG.gtmContainerId,
+  gaMeasurementId: ANALYTICS_CONFIG.gaMeasurementId,
+  clarityProjectId: ANALYTICS_CONFIG.clarityProjectId,
+  siteUrl: '',
+};
+
+export function configureRuntimeAnalytics(cfg: RuntimeAnalyticsConfig): void {
+  runtimeConfig = {
+    gtmContainerId: (cfg.gtmContainerId || ANALYTICS_CONFIG.gtmContainerId || '').trim(),
+    gaMeasurementId: (cfg.gaMeasurementId || ANALYTICS_CONFIG.gaMeasurementId || '').trim(),
+    clarityProjectId: (cfg.clarityProjectId || ANALYTICS_CONFIG.clarityProjectId || '').trim(),
+    siteUrl: (cfg.siteUrl || '').trim(),
+  };
+}
 export type AnalyticsParams = Record<string, AnalyticsParamValue>;
 
 const DEV_PREVIEW_SUFFIXES = [
@@ -53,13 +76,24 @@ const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 const PHONE_PATTERN = /\+?\d[\d\s()-]{6,}\d/;
 const GTM_ID_PATTERN = /^GTM-[A-Z0-9]+$/i;
 const GA_ID_PATTERN = /^G-[A-Z0-9]+$/i;
+const CLARITY_ID_PATTERN = /^[a-z0-9]{6,20}$/i;
 
 const recentEventTimestamps = new Map<string, number>();
 let lastTrackedPageKey = '';
 
 export function isProductionHostname(hostname: string): boolean {
   const normalized = hostname.toLowerCase().trim();
-  return (PRODUCTION_HOSTNAMES as readonly string[]).includes(normalized);
+  const configuredHost = (() => {
+    try {
+      return runtimeConfig.siteUrl ? new URL(runtimeConfig.siteUrl).hostname.toLowerCase() : '';
+    } catch {
+      return '';
+    }
+  })();
+  const allowedHosts = configuredHost
+    ? [configuredHost, configuredHost.startsWith('www.') ? configuredHost.slice(4) : `www.${configuredHost}`]
+    : (PRODUCTION_HOSTNAMES as readonly string[]);
+  return allowedHosts.includes(normalized);
 }
 
 export function isDevOrPreviewHostname(hostname: string): boolean {
@@ -86,8 +120,10 @@ export function isGtmPreviewDebugSession(): boolean {
 
 export function isExternalAnalyticsEligible(): boolean {
   if (typeof window === 'undefined') return false;
-  const hasGtm = Boolean(ANALYTICS_CONFIG.gtmContainerId && GTM_ID_PATTERN.test(ANALYTICS_CONFIG.gtmContainerId));
-  const hasGa = Boolean(ANALYTICS_CONFIG.gaMeasurementId && GA_ID_PATTERN.test(ANALYTICS_CONFIG.gaMeasurementId));
+  const gtmId = runtimeConfig.gtmContainerId || ANALYTICS_CONFIG.gtmContainerId;
+  const gaId = runtimeConfig.gaMeasurementId || ANALYTICS_CONFIG.gaMeasurementId;
+  const hasGtm = Boolean(gtmId && GTM_ID_PATTERN.test(gtmId));
+  const hasGa = Boolean(gaId && GA_ID_PATTERN.test(gaId));
   if (!hasGtm && !hasGa) return false;
 
   if (isGtmPreviewDebugSession()) return true;
@@ -126,10 +162,34 @@ export function loadExternalAnalytics(): void {
 
   initConsentDefaults();
 
-  const gtmId = ANALYTICS_CONFIG.gtmContainerId;
-  const gaId = ANALYTICS_CONFIG.gaMeasurementId;
+  const gtmId = runtimeConfig.gtmContainerId || ANALYTICS_CONFIG.gtmContainerId;
+  const gaId = runtimeConfig.gaMeasurementId || ANALYTICS_CONFIG.gaMeasurementId;
+  const clarityId = runtimeConfig.clarityProjectId || ANALYTICS_CONFIG.clarityProjectId;
   window.__freshGtmLoaded = true;
   window.dataLayer = window.dataLayer || [];
+
+  if (clarityId && CLARITY_ID_PATTERN.test(clarityId) && !document.getElementById('fresh-clarity-script')) {
+    const clarityFn =
+      window.clarity ||
+      function clarityStub(...args: unknown[]) {
+        ((clarityStub as unknown as { q: unknown[][] }).q =
+          (clarityStub as unknown as { q: unknown[][] }).q || []).push(args);
+      };
+    window.clarity = clarityFn;
+    const cScript = document.createElement('script');
+    cScript.id = 'fresh-clarity-script';
+    cScript.async = true;
+    cScript.src = `https://www.clarity.ms/tag/${encodeURIComponent(clarityId)}`;
+    document.head.appendChild(cScript);
+    try {
+      window.clarity('consentv2', {
+        ad_Storage: 'denied',
+        analytics_Storage: isAnalyticsConsented() ? 'granted' : 'denied',
+      });
+    } catch {
+      // Ignore until Clarity script initializes
+    }
+  }
 
   if (gtmId && GTM_ID_PATTERN.test(gtmId)) {
     window.dataLayer.push({

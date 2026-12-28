@@ -202,7 +202,7 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             {oauthConfigured && (
               <a
-                href="/api/auth/google/start?scope=integrations"
+                href="/api/auth/google/start?mode=integrations"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-neutral-200 hover:bg-white/10"
               >
                 <Globe className="w-3.5 h-3.5" />

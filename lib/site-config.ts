@@ -2,12 +2,26 @@ import type { Metadata } from 'next';
 import type { SiteSettings } from './types';
 import { FALLBACK_SITE_SETTINGS } from './seed-fallback';
 
-const DEFAULT_PRODUCTION_DOMAIN = 'https://freshsalon.in';
+const DEFAULT_PRODUCTION_DOMAIN = 'https://freshsaloon.in';
 const rawSiteUrl = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_PRODUCTION_DOMAIN).trim();
 export const SITE_URL = rawSiteUrl.replace(/\/+$/, '');
+export const SITE_HOST = (() => {
+  try {
+    return new URL(SITE_URL).hostname.toLowerCase();
+  } catch {
+    return 'freshsaloon.in';
+  }
+})();
 export const SITE_ENV = (process.env.NEXT_PUBLIC_SITE_ENV || 'staging').trim();
 export const IS_PRODUCTION_ENV = SITE_ENV === 'production';
-export const PRODUCTION_HOSTNAMES = ['freshsalon.in', 'www.freshsalon.in'] as const;
+export const PRODUCTION_HOSTNAMES = Array.from(
+  new Set([
+    SITE_HOST,
+    SITE_HOST.startsWith('www.') ? SITE_HOST.slice(4) : `www.${SITE_HOST}`,
+  ])
+);
+// Future domain migration target after domain purchase & explicit cutover approval.
+export const FUTURE_MIGRATION_TARGET_DOMAIN = 'freshsalon.in';
 
 export const SITE_LOCALE = 'en_IN';
 

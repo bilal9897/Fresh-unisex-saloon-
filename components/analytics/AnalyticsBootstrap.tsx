@@ -2,19 +2,26 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { loadExternalAnalytics, trackEvent, trackPageView } from '@/lib/analytics';
+import {
+  configureRuntimeAnalytics,
+  loadExternalAnalytics,
+  RuntimeAnalyticsConfig,
+  trackEvent,
+  trackPageView,
+} from '@/lib/analytics';
 
 const SCROLL_MILESTONES = [25, 50, 75, 90] as const;
 const ENGAGED_TIME_MILESTONES_SEC = [15, 30, 60] as const;
 
-export function AnalyticsBootstrap() {
+export function AnalyticsBootstrap({ config }: { config?: RuntimeAnalyticsConfig }) {
   const pathname = usePathname() || '/';
   const isAdminRoute = pathname.startsWith('/admin');
 
   useEffect(() => {
+    if (config) configureRuntimeAnalytics(config);
     if (isAdminRoute) return;
     loadExternalAnalytics();
-  }, [isAdminRoute]);
+  }, [config, isAdminRoute]);
 
   useEffect(() => {
     if (isAdminRoute) return;

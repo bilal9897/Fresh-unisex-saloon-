@@ -1,11 +1,16 @@
 import type { MetadataRoute } from 'next';
 import { getPublicSiteData } from '@/lib/db';
+import { getEnvValue, getRuntimeEnv } from '@/lib/env';
 import { SITE_URL } from '@/lib/site-config';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { settings, categories, seoPages } = await getPublicSiteData();
+  const [{ settings, categories, seoPages }, env] = await Promise.all([
+    getPublicSiteData(),
+    getRuntimeEnv(),
+  ]);
+  const siteUrl = getEnvValue(env, 'NEXT_PUBLIC_SITE_URL', SITE_URL).replace(/\/+$/, '');
   const seoMap = new Map(seoPages.map((p) => [p.routePath, p]));
   const lastModified = settings.updatedAt ? new Date(settings.updatedAt) : new Date();
 
@@ -23,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const seo = seoMap.get(r.path);
     if (seo?.noindex) continue;
     entries.push({
-      url: r.path === '/' ? `${SITE_URL}/` : `${SITE_URL}${r.path}`,
+      url: r.path === '/' ? `${siteUrl}/` : `${siteUrl}${r.path}`,
       lastModified,
       changeFrequency: r.changeFrequency,
       priority: r.priority,
@@ -36,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const seo = seoMap.get(catPath);
     if (seo?.noindex) continue;
     entries.push({
-      url: `${SITE_URL}${catPath}`,
+      url: `${siteUrl}${catPath}`,
       lastModified,
       changeFrequency: 'monthly',
       priority: 0.85,

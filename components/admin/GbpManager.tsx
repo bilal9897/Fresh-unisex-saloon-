@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Globe, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { GbpSyncLogRecord, SiteSettings } from '@/lib/types';
+import { SITE_URL } from '@/lib/site-config';
 
 interface GbpManagerProps {
   csrfToken: string;
@@ -34,7 +35,7 @@ export const GbpManager: React.FC<GbpManagerProps> = ({
   );
   const [title, setTitle] = useState(settings.brandName);
   const [phone, setPhone] = useState(settings.phone);
-  const [websiteUri, setWebsiteUri] = useState('https://freshsalon.in');
+  const [websiteUri, setWebsiteUri] = useState(SITE_URL);
   const [confirmExternal, setConfirmExternal] = useState(false);
   const [postSummary, setPostSummary] = useState('');
   const [msg, setMsg] = useState('');
@@ -87,7 +88,7 @@ export const GbpManager: React.FC<GbpManagerProps> = ({
         action: 'create_post',
         summary: postSummary,
         callToActionType: 'BOOK',
-        actionUrl: 'https://freshsalon.in/#book',
+        actionUrl: `${SITE_URL}/#book`,
         confirmExternalChange: true,
       }),
     });

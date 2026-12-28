@@ -24,16 +24,16 @@ This project never reuses credentials, properties, or tokens from any other webs
    - User Type: **External** (or Internal if using Google Workspace; keep Testing with `freshsaloon9257@gmail.com` as test user until verified for GBP scopes).
    - App Name: `Fresh Salon Admin CMS`
    - Support Email: `freshsaloon9257@gmail.com`
-   - Authorized Domains: `freshsalon.in` (and `workers.dev` staging subdomain if applicable)
+   - Authorized Domains: `freshsaloon.in` (and `workers.dev` staging subdomain; add `freshsalon.in` only after future purchase)
 2. Create **OAuth 2.0 Client ID -> Web Application**:
    - **Authorized JavaScript origins**:
      - `http://localhost:3000` (local development)
-     - `https://<staging-worker>.workers.dev` (staging)
-     - `https://freshsalon.in` (production, only after approval)
+     - `https://fresh-salon-staging.b2058900.workers.dev` (staging, update if subdomain differs)
+     - `https://freshsaloon.in` (current production domain)
    - **Authorized redirect URIs**:
      - `http://localhost:3000/api/auth/google/callback`
-     - `https://<staging-worker>.workers.dev/api/auth/google/callback`
-     - `https://freshsalon.in/api/auth/google/callback`
+     - `https://fresh-salon-staging.b2058900.workers.dev/api/auth/google/callback`
+     - `https://freshsaloon.in/api/auth/google/callback`
 3. Copy **Client ID** and **Client Secret** and store them as **Cloudflare Worker Secrets** (or `.env.local` locally — never commit to Git):
    - `GOOGLE_CLIENT_ID`
    - `GOOGLE_CLIENT_SECRET`
@@ -58,8 +58,8 @@ This project never reuses credentials, properties, or tokens from any other webs
 ## 4. Google Analytics 4, Tag Manager & Microsoft Clarity
 
 Create dedicated Fresh Salon properties (do not reuse properties from other salons):
-1. **Google Tag Manager**: Create container for `freshsalon.in` -> set `NEXT_PUBLIC_GTM_ID=GTM-XXXXXXX`.
-2. **Google Analytics 4**: Create property for `freshsalon.in` ->
+1. **Google Tag Manager**: Create container for `freshsaloon.in` -> set `NEXT_PUBLIC_GTM_ID=GTM-XXXXXXX`.
+2. **Google Analytics 4**: Create property for `freshsaloon.in` ->
    - Set Measurement ID `NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX` (public).
    - Mark `whatsapp_click`, `call_click`, `booking_click`, `directions_click`, `review_click`, `generate_lead`, and `offer_click` as **Key Events** in GA4.
    - Set numeric Property ID `GA4_PROPERTY_ID=123456789` (server secret/var) for the `/admin` overview analytics panel.
@@ -70,9 +70,9 @@ Create dedicated Fresh Salon properties (do not reuse properties from other salo
    - PII masking enabled (`clarity("mask")` and zero phone/customer name values sent to analytics events).
 4. **Microsoft Clarity** *(optional)*: Create Fresh Salon Clarity project -> set `NEXT_PUBLIC_CLARITY_ID`.
 5. **Google Search Console**:
-   - Verify `https://freshsalon.in` domain / URL prefix.
+   - Verify `https://freshsaloon.in` domain / URL prefix.
    - Optionally set `NEXT_PUBLIC_GSC_VERIFICATION` for HTML meta verification or verify via DNS TXT.
-   - Set `GSC_SITE_URL=https://freshsalon.in/` (or `sc-domain:freshsalon.in`) for Admin Dashboard Search Console reporting.
+   - Set `GSC_SITE_URL=https://freshsaloon.in/` (or `sc-domain:freshsaloon.in`) for Admin Dashboard Search Console reporting.
    - Link Search Console with the Fresh Salon GA4 property under **GA4 Admin -> Product Links -> Search Console Links**.
 
 ---

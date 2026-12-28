@@ -12,6 +12,7 @@ import {
   hasGlobalPrivacyControl,
 } from '@/lib/consent';
 import { AuraBackground } from './AuraBackground';
+import { SITE_URL } from '@/lib/site-config';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { BookingModal } from './BookingModal';
@@ -71,7 +72,7 @@ export const PrivacyClient: React.FC<PrivacyClientProps> = ({
           <span className="eyebrow text-bronze block">TRANSPARENT DATA PRACTICES</span>
           <h1 className="display text-4xl sm:text-6xl text-foreground">Privacy &amp; Cookie Notice.</h1>
           <p className="font-sans text-sm sm:text-base text-muted-foreground leading-relaxed">
-            This policy explains how {settings.brandName} ({settings.subBrandName}, {settings.addressLine}, {settings.locality}) handles appointment bookings, WhatsApp enquiries, analytics, and cookie consent on https://freshsalon.in.
+            This policy explains how {settings.brandName} ({settings.subBrandName}, {settings.addressLine}, {settings.locality}) handles appointment bookings, WhatsApp enquiries, analytics, and cookie consent on {SITE_URL}.
           </p>
         </section>
 

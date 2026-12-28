@@ -11,16 +11,24 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "fresh-salon-db"
-database_id = "REPLACE_WITH_FRESH_SALON_D1_DATABASE_ID"
+database_id = "824739a5-db43-49dc-86a6-04805242ab08"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "FRESH_MEDIA"
-bucket_name = "fresh-salon-media"
+# R2 requires free-tier activation in Cloudflare Dashboard (Workers & Pages -> R2) before binding:
+# Once enabled, run `npx wrangler r2 bucket create fresh-salon-media` and uncomment below.
+# [[r2_buckets]]
+# binding = "FRESH_MEDIA"
+# bucket_name = "fresh-salon-media"
 
 [vars]
 SITE_ENV = "staging"
-PRODUCTION_DOMAIN = "freshsalon.in"
-OLD_DOMAIN = "freshsaloon.in"
+PRODUCTION_DOMAIN = "freshsaloon.in"
+NEXT_PUBLIC_SITE_URL = "https://freshsaloon.in"
+OLD_DOMAIN = ""
+MIGRATION_TARGET_DOMAIN = "freshsalon.in"
 DOMAIN_MIGRATION_REDIRECTS_ENABLED = "false"
 ADMIN_ALLOWED_EMAILS = "freshsaloon9257@gmail.com"
+NEXT_PUBLIC_GA_ID = "G-1FXM87PH56"
+GA4_PROPERTY_ID = "571863547"
+NEXT_PUBLIC_GSC_VERIFICATION = "HwchgOWCpx7695nOWeCBOdVBY78NOJsbo4fdOav5Jsw"
+GSC_SITE_URL = "https://freshsaloon.in/"
