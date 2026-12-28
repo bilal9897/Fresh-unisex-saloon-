@@ -168,6 +168,19 @@ export function loadExternalAnalytics(): void {
   window.__freshGtmLoaded = true;
   window.dataLayer = window.dataLayer || [];
 
+  if (gtmId && GTM_ID_PATTERN.test(gtmId)) {
+    window.dataLayer.push({
+      'gtm.start': Date.now(),
+      event: 'gtm.js',
+    });
+    const script = document.createElement('script');
+    script.id = 'fresh-gtm-script';
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+    document.head.appendChild(script);
+    return;
+  }
+
   if (clarityId && CLARITY_ID_PATTERN.test(clarityId) && !document.getElementById('fresh-clarity-script')) {
     const clarityFn =
       window.clarity ||
@@ -189,19 +202,6 @@ export function loadExternalAnalytics(): void {
     } catch {
       // Ignore until Clarity script initializes
     }
-  }
-
-  if (gtmId && GTM_ID_PATTERN.test(gtmId)) {
-    window.dataLayer.push({
-      'gtm.start': Date.now(),
-      event: 'gtm.js',
-    });
-    const script = document.createElement('script');
-    script.id = 'fresh-gtm-script';
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
-    document.head.appendChild(script);
-    return;
   }
 
   if (gaId && GA_ID_PATTERN.test(gaId)) {

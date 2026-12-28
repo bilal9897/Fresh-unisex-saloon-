@@ -10,6 +10,7 @@ interface ServicesManagerProps {
   categories: ServiceCategoryRecord[];
   services: ServiceRecord[];
   packages: PackageRecord[];
+  r2Configured?: boolean;
   onRefresh: () => Promise<void>;
 }
 
@@ -18,6 +19,7 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
   categories,
   services,
   packages,
+  r2Configured = false,
   onRefresh,
 }) => {
   const [statusMsg, setStatusMsg] = useState('');
@@ -277,11 +279,18 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
             onChange={(e) => setSvcImage(e.target.value)}
             className="flex-1 min-w-[200px] rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white"
           />
-          <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white cursor-pointer inline-flex items-center gap-1.5">
+          <label
+            className={`px-3.5 py-2 rounded-xl border border-white/15 text-xs font-mono inline-flex items-center gap-1.5 ${
+              r2Configured
+                ? 'bg-white/5 hover:bg-white/10 text-white cursor-pointer'
+                : 'bg-white/[0.02] text-neutral-500 cursor-not-allowed opacity-50'
+            }`}
+          >
             <Upload className="h-3.5 w-3.5 text-bronze" />
-            <span>Upload Image</span>
+            <span>{r2Configured ? 'Upload Image' : 'Upload Disabled (R2 Pending)'}</span>
             <input
               type="file"
+              disabled={!r2Configured}
               accept="image/*"
               className="hidden"
               onChange={(e) => {

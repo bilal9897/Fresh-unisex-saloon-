@@ -242,7 +242,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    handleScroll();
+    animationFrameId = requestAnimationFrame(handleScroll);
 
     return () => {
       window.removeEventListener('scroll', onScroll);

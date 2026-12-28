@@ -224,6 +224,24 @@ export function buildHomeJsonLd(params: {
   activeOffers: OfferRecord[];
 }) {
   const { settings, categories, services, packages, activeOffers } = params;
+  const homeFaqs: FaqEntry[] = [
+    {
+      q: `Where is ${settings.brandName} located in ${settings.locality}?`,
+      a: `${settings.addressLine}, ${settings.locality}, ${settings.region} ${settings.postalCode}. Walk-ins and online reservations are welcome.`,
+    },
+    {
+      q: `What are ${settings.brandName}'s daily opening hours?`,
+      a: `${settings.hoursDisplay}.`,
+    },
+    {
+      q: `Is ${settings.brandName} (${settings.subBrandName}) suitable for both men and women?`,
+      a: `Yes. ${settings.subBrandName} offers haircuts, beard sculpting, shaving, hair keratin, smoothening, hair botox, facials, and relaxing massage services for men, women, and kids.`,
+    },
+    {
+      q: 'How can I book an appointment or package?',
+      a: `Book directly through our website form, tap WhatsApp (+${settings.whatsappNumber}), or call ${settings.phone}.`,
+    },
+  ];
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -238,6 +256,7 @@ export function buildHomeJsonLd(params: {
         description: settings.aboutSummary,
       }),
       buildBreadcrumbListNode([{ name: 'Home', path: '/' }]),
+      buildFaqPageNode(homeFaqs, '/'),
     ],
   };
 }

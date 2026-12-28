@@ -62,6 +62,7 @@ interface OverviewPayload {
     pendingBookings: number;
     totalServices: number;
     activeOffers: number;
+    r2Configured?: boolean;
     recentActivity: AuditLogRecord[];
     gbpConnection: GbpConnectionRecord | null;
   };
@@ -527,6 +528,7 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
             categories={data.cms.categories}
             services={data.cms.services}
             packages={data.cms.packages}
+            r2Configured={Boolean(data.overview.r2Configured)}
             onRefresh={loadDashboard}
           />
         )}
@@ -536,6 +538,7 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
             csrfToken={initialUser.csrfToken}
             galleryItems={data.cms.galleryItems}
             beforeAfterPairs={data.cms.beforeAfterPairs}
+            r2Configured={Boolean(data.overview.r2Configured)}
             onRefresh={loadDashboard}
           />
         )}

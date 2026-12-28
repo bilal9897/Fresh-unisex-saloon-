@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdminApi } from '@/lib/auth';
+import { getMediaBucket } from '@/lib/env';
 import {
   getAdminOverviewMetrics,
   getAllAdminBookings,
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const days = Number(url.searchParams.get('days') || '28');
 
-  const [overview, cms, bookings, users, redirects, gbpLogs, ga4, gsc, gbp] = await Promise.all([
+  const [overview, cms, bookings, users, redirects, gbpLogs, ga4, gsc, gbp, mediaBucket] = await Promise.all([
     getAdminOverviewMetrics(db),
     getAllAdminCmsData(db),
     getAllAdminBookings(db),
@@ -28,11 +29,15 @@ export async function GET(request: Request) {
     fetchGa4Report(db, days),
     fetchSearchConsoleReport(db, days),
     fetchGbpStatusAndData(db),
+    getMediaBucket(),
   ]);
 
   return NextResponse.json(
     {
-      overview,
+      overview: {
+        ...overview,
+        r2Configured: Boolean(mediaBucket),
+      },
       cms,
       bookings,
       users,

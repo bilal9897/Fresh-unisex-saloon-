@@ -8,10 +8,11 @@ import { HeroSection } from './HeroSection';
 import { MarqueeTicker } from './MarqueeTicker';
 import { OffersBanner } from './OffersBanner';
 import { AboutSection } from './AboutSection';
-import { ServicesSection } from './ServicesSection';
-import { Footer } from './Footer';
 import { FloatingBottomBar } from './FloatingBottomBar';
 import { GoogleReviewButton } from './GoogleReviewButton';
+
+const ServicesSection = dynamic(() => import('./ServicesSection').then((m) => m.ServicesSection));
+const Footer = dynamic(() => import('./Footer').then((m) => m.Footer));
 import {
   GalleryRecord,
   OfferRecord,

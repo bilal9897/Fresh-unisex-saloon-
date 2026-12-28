@@ -9,6 +9,7 @@ interface GalleryManagerProps {
   csrfToken: string;
   galleryItems: GalleryRecord[];
   beforeAfterPairs: BeforeAfterRecord[];
+  r2Configured?: boolean;
   onRefresh: () => Promise<void>;
 }
 
@@ -16,6 +17,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
   csrfToken,
   galleryItems,
   beforeAfterPairs,
+  r2Configured = false,
   onRefresh,
 }) => {
   const [statusMsg, setStatusMsg] = useState('');
@@ -191,6 +193,12 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
 
   return (
     <div className="space-y-6">
+      {!r2Configured && (
+        <div className="rounded-xl border border-amber-400/30 bg-amber-950/20 px-4 py-3 text-xs text-amber-200 leading-relaxed">
+          <strong>Media Uploads Paused:</strong> Cloudflare R2 (<code className="text-amber-100">FRESH_MEDIA</code>) is currently skipped to avoid billing activation. Existing studio images &amp; videos continue working normally, and you can still manage items via direct URLs/paths and edit alt text.
+        </div>
+      )}
+
       {statusMsg && (
         <div className="rounded-xl border border-bronze/40 bg-[#18181d] px-4 py-2.5 text-xs font-mono text-bronze">
           {statusMsg}
@@ -230,11 +238,18 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
 
         <div className="flex flex-wrap items-center gap-3">
           <input type="text" required placeholder="Media URL (upload or paste path)" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className="flex-1 min-w-[200px] rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white font-mono" />
-          <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-mono text-white cursor-pointer inline-flex items-center gap-1.5">
+          <label
+            className={`px-3.5 py-2 rounded-xl border border-white/15 text-xs font-mono inline-flex items-center gap-1.5 ${
+              r2Configured
+                ? 'bg-white/5 hover:bg-white/10 text-white cursor-pointer'
+                : 'bg-white/[0.02] text-neutral-500 cursor-not-allowed opacity-50'
+            }`}
+          >
             <Upload className="h-3.5 w-3.5 text-bronze" />
-            <span>Upload Media to R2</span>
+            <span>{r2Configured ? 'Upload Media to R2' : 'Upload Disabled (R2 Pending)'}</span>
             <input
               type="file"
+              disabled={!r2Configured}
               accept="image/webp,image/avif,image/jpeg,image/png,video/mp4,video/webm"
               className="hidden"
               onChange={(e) => {
@@ -268,9 +283,9 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="flex gap-2">
             <input type="text" required placeholder="Before Image URL" value={baBeforeUrl} onChange={(e) => setBaBeforeUrl(e.target.value)} className="flex-1 rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
-            <label className="px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-mono cursor-pointer">
+            <label className={`px-3 py-2 rounded-xl border border-white/15 text-xs font-mono ${r2Configured ? 'bg-white/5 cursor-pointer text-white' : 'bg-white/[0.02] text-neutral-500 cursor-not-allowed opacity-50'}`}>
               Upload
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+              <input type="file" disabled={!r2Configured} accept="image/*" className="hidden" onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void uploadToR2(f, 'before-after', (r) => { setBaBeforeUrl(r.mediaUrl); setBaBeforeKey(r.r2Key); });
               }} />
@@ -278,9 +293,9 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
           </div>
           <div className="flex gap-2">
             <input type="text" required placeholder="After Image URL" value={baAfterUrl} onChange={(e) => setBaAfterUrl(e.target.value)} className="flex-1 rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
-            <label className="px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-mono cursor-pointer">
+            <label className={`px-3 py-2 rounded-xl border border-white/15 text-xs font-mono ${r2Configured ? 'bg-white/5 cursor-pointer text-white' : 'bg-white/[0.02] text-neutral-500 cursor-not-allowed opacity-50'}`}>
               Upload
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+              <input type="file" disabled={!r2Configured} accept="image/*" className="hidden" onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) void uploadToR2(f, 'before-after', (r) => { setBaAfterUrl(r.mediaUrl); setBaAfterKey(r.r2Key); });
               }} />

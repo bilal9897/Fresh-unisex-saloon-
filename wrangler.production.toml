@@ -1,0 +1,35 @@
+# Separate production Wrangler config for freshsaloon.in (Bilalsalmani9897@gmail.com account).
+# Replace REPLACE_WITH_PROD_D1_ID after running:
+#   npx wrangler d1 create fresh-salon-prod-db
+# R2 upload storage stays optional until R2 is activated in Cloudflare Dashboard.
+
+name = "fresh-salon-prod"
+account_id = "55c2745ba1e64dd9aa03901027b1e3d2"
+main = "src/worker.ts"
+compatibility_date = "2025-05-05"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fresh-salon-prod-db"
+database_id = "REPLACE_WITH_PROD_D1_ID"
+migrations_dir = "migrations"
+
+[vars]
+SITE_ENV = "production"
+PRODUCTION_DOMAIN = "freshsaloon.in"
+NEXT_PUBLIC_SITE_URL = "https://freshsaloon.in"
+OLD_DOMAIN = ""
+MIGRATION_TARGET_DOMAIN = "freshsalon.in"
+DOMAIN_MIGRATION_REDIRECTS_ENABLED = "false"
+ADMIN_ALLOWED_EMAILS = "freshsaloon9257@gmail.com,bilalsalmani9897@gmail.com"
+NEXT_PUBLIC_GTM_ID = "GTM-W8TXV5TT"
+NEXT_PUBLIC_GA_ID = "G-1FXM87PH56"
+NEXT_PUBLIC_CLARITY_ID = "100bwxbm7e5"
+GA4_PROPERTY_ID = "571863547"
+NEXT_PUBLIC_GSC_VERIFICATION = "HwchgOWCpx7695nOWeCBOdVBY78NOJsbo4fdOav5Jsw"
+GSC_SITE_URL = "https://freshsaloon.in/"
