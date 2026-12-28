@@ -2,13 +2,12 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import NextImage from 'next/image';
-import { ArrowDown, Calendar, Phone } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { SiteSettings } from '@/lib/types';
-import { trackEvent } from '@/lib/analytics';
 
 interface HeroSectionProps {
   settings: SiteSettings;
-  onOpenBooking: () => void;
+  onOpenBooking?: () => void;
   onHeroActiveChange?: (isActive: boolean) => void;
 }
 
@@ -22,7 +21,6 @@ const getFramePath = (index: number) =>
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   settings,
-  onOpenBooking,
   onHeroActiveChange,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -388,8 +386,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Kinetic Beat 4: ELEVATE YOUR STYLE. */}
         <div
           aria-hidden={!beat4Active}
-          className={`absolute inset-0 flex flex-col items-center justify-center px-6 text-center z-20 transition-all duration-700 ${
-            beat4Active ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-8 pointer-events-none'
+          className={`absolute inset-0 flex flex-col items-center justify-center px-6 text-center z-20 transition-all duration-700 pointer-events-none ${
+            beat4Active ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}
         >
           <span className="eyebrow text-bronze mb-3">
@@ -401,27 +399,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <p className="mt-3 max-w-md text-sm sm:text-base text-foreground/85">
             {settings.headline}
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                trackEvent('booking_click', { source: 'hero_final_beat' });
-                onOpenBooking();
-              }}
-              className="ios-btn-dark-pill !py-3 !pl-5 !pr-4 text-xs sm:text-sm font-bold hover:border-bronze shadow-2xl"
-            >
-              <Calendar className="h-4 w-4 text-bronze" />
-              <span>Book Appointment</span>
-            </button>
-            <a
-              href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}
-              onClick={() => trackEvent('call_click', { source: 'hero_final_beat', phone_type: 'mobile' })}
-              className="btn-line !py-3 !px-5 text-xs flex items-center gap-2"
-            >
-              <Phone className="h-3.5 w-3.5 text-bronze" />
-              <span>{settings.phone}</span>
-            </a>
-          </div>
         </div>
       </div>
     </section>
