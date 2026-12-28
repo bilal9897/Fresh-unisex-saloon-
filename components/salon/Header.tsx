@@ -54,7 +54,11 @@ export const Header: React.FC<HeaderProps> = ({ settings, onOpenBooking, isHidde
           >
             <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-white/5 border border-white/10 p-1 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:border-bronze/40 transition-all shadow-md overflow-hidden">
               <img
-                src={settings.logoUrl || '/images/brand/fresh-logo.webp'}
+                src={
+                  settings.logoUrl && settings.logoUrl !== '/images/brand/fresh-logo.webp'
+                    ? settings.logoUrl
+                    : '/images/brand/fresh-logo-sm.webp'
+                }
                 alt={`${settings.brandName} logo`}
                 width={36}
                 height={36}

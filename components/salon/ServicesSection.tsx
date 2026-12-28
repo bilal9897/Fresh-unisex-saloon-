@@ -352,7 +352,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           ₹{pkg.priceInr.toLocaleString('en-IN')}
                         </span>
                         {pkg.originalPriceInr != null && (
-                          <span className="block font-mono text-[11px] text-neutral-500 line-through">
+                          <span className="block font-mono text-[11px] text-neutral-400 line-through">
                             ₹{pkg.originalPriceInr.toLocaleString('en-IN')}
                           </span>
                         )}
@@ -393,19 +393,23 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             </div>
 
             {packages.length > 1 && (
-              <div className="flex items-center justify-center gap-2 pt-1">
+              <div className="flex items-center justify-center gap-1 pt-1">
                 {packages.map((pkg, idx) => (
                   <button
                     key={pkg.id}
                     type="button"
                     onClick={() => packagesCarousel.scrollToIndex(idx)}
                     aria-label={`Go to ${pkg.name}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      packagesCarousel.activeIndex === idx
-                        ? 'w-6 bg-bronze'
-                        : 'w-1.5 bg-white/25 hover:bg-white/50'
-                    }`}
-                  />
+                    className="p-2.5 flex items-center justify-center cursor-pointer"
+                  >
+                    <span
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        packagesCarousel.activeIndex === idx
+                          ? 'w-6 bg-bronze'
+                          : 'w-2 bg-white/30 hover:bg-white/60'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             )}

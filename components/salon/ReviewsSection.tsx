@@ -137,7 +137,7 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ settings }) => {
                           <Star key={s} className="h-3.5 w-3.5 fill-current" />
                         ))}
                       </div>
-                      <span className="font-mono text-[10px] text-neutral-500">
+                      <span className="font-mono text-[10px] text-neutral-400">
                         0{idx + 1}
                       </span>
                     </div>
@@ -154,19 +154,23 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ settings }) => {
             </div>
 
             {reviewsSummary.items.length > 1 && (
-              <div className="flex items-center justify-center gap-2 pt-1">
+              <div className="flex items-center justify-center gap-1 pt-1">
                 {reviewsSummary.items.map((rev, idx) => (
                   <button
                     key={`dot-${rev.author}-${idx}`}
                     type="button"
                     onClick={() => reviewsCarousel.scrollToIndex(idx)}
                     aria-label={`View review ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      reviewsCarousel.activeIndex === idx
-                        ? 'w-6 bg-bronze'
-                        : 'w-1.5 bg-white/25 hover:bg-white/50'
-                    }`}
-                  />
+                    className="p-2.5 flex items-center justify-center cursor-pointer"
+                  >
+                    <span
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        reviewsCarousel.activeIndex === idx
+                          ? 'w-6 bg-bronze'
+                          : 'w-2 bg-white/30 hover:bg-white/60'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             )}

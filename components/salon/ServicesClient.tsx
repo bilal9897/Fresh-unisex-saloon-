@@ -144,7 +144,7 @@ export const ServicesClient: React.FC<ServicesClientProps> = ({
                           ₹{pkg.priceInr.toLocaleString('en-IN')}
                         </span>
                         {pkg.originalPriceInr != null && (
-                          <span className="block font-mono text-[11px] text-neutral-500 line-through">
+                          <span className="block font-mono text-[11px] text-neutral-400 line-through">
                             ₹{pkg.originalPriceInr.toLocaleString('en-IN')}
                           </span>
                         )}

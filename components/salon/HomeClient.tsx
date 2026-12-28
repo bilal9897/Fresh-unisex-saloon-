@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { AuraBackground } from './AuraBackground';
 import { Header } from './Header';
 import { HeroSection } from './HeroSection';
@@ -8,13 +9,9 @@ import { MarqueeTicker } from './MarqueeTicker';
 import { OffersBanner } from './OffersBanner';
 import { AboutSection } from './AboutSection';
 import { ServicesSection } from './ServicesSection';
-import { GallerySection } from './GallerySection';
-import { ReviewsSection } from './ReviewsSection';
 import { Footer } from './Footer';
 import { FloatingBottomBar } from './FloatingBottomBar';
 import { GoogleReviewButton } from './GoogleReviewButton';
-import { GoogleReviewModal } from './GoogleReviewModal';
-import { BookingModal } from './BookingModal';
 import {
   GalleryRecord,
   OfferRecord,
@@ -23,6 +20,16 @@ import {
   ServiceRecord,
   SiteSettings,
 } from '@/lib/types';
+
+const GallerySection = dynamic(() => import('./GallerySection').then((m) => m.GallerySection));
+const ReviewsSection = dynamic(() => import('./ReviewsSection').then((m) => m.ReviewsSection));
+const GoogleReviewModal = dynamic(
+  () => import('./GoogleReviewModal').then((m) => m.GoogleReviewModal),
+  { ssr: false }
+);
+const BookingModal = dynamic(() => import('./BookingModal').then((m) => m.BookingModal), {
+  ssr: false,
+});
 
 interface HomeClientProps {
   settings: SiteSettings;
@@ -81,22 +88,28 @@ export const HomeClient: React.FC<HomeClientProps> = ({
 
       <AboutSection settings={settings} />
 
-      <ServicesSection
-        settings={settings}
-        categories={categories}
-        services={services}
-        packages={packages}
-        onSelectService={(id, name) => openBooking(id, name)}
-      />
+      <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 650px' }}>
+        <ServicesSection
+          settings={settings}
+          categories={categories}
+          services={services}
+          packages={packages}
+          onSelectService={(id, name) => openBooking(id, name)}
+        />
+      </div>
 
-      <GallerySection
-        settings={settings}
-        galleryItems={galleryItems}
-        onOpenBooking={() => openBooking()}
-        onModalStateChange={setIsMediaModalOpen}
-      />
+      <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 600px' }}>
+        <GallerySection
+          settings={settings}
+          galleryItems={galleryItems}
+          onOpenBooking={() => openBooking()}
+          onModalStateChange={setIsMediaModalOpen}
+        />
+      </div>
 
-      <ReviewsSection settings={settings} />
+      <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 550px' }}>
+        <ReviewsSection settings={settings} />
+      </div>
 
       <Footer
         settings={settings}
@@ -116,23 +129,26 @@ export const HomeClient: React.FC<HomeClientProps> = ({
         onClick={() => setIsReviewOpen(true)}
       />
 
-      <GoogleReviewModal
-        settings={settings}
-        isOpen={isReviewOpen}
-        onClose={() => setIsReviewOpen(false)}
-        onOpenBooking={() => openBooking()}
-      />
+      {isBookingOpen && (
+        <BookingModal
+          isOpen={isBookingOpen}
+          onClose={() => setIsBookingOpen(false)}
+          settings={settings}
+          categories={categories}
+          services={services}
+          packages={packages}
+          initialServiceId={selectedServiceId}
+          initialServiceLabel={selectedServiceLabel}
+        />
+      )}
 
-      <BookingModal
-        settings={settings}
-        categories={categories}
-        services={services}
-        packages={packages}
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-        initialServiceId={selectedServiceId}
-        initialServiceLabel={selectedServiceLabel}
-      />
+      {isReviewOpen && (
+        <GoogleReviewModal
+          isOpen={isReviewOpen}
+          onClose={() => setIsReviewOpen(false)}
+          settings={settings}
+        />
+      )}
     </main>
   );
 };

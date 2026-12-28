@@ -152,12 +152,14 @@ export const Footer: React.FC<FooterProps> = ({
 
             <div className="space-y-3 border-t border-b border-white/10 py-3.5">
               <div className="space-y-1">
-                <label className="text-[10px] tracking-[0.2em] font-mono uppercase text-muted-foreground block">
+                <label htmlFor="footer-name-input" className="text-[10px] tracking-[0.2em] font-mono uppercase text-muted-foreground block">
                   YOUR NAME
                 </label>
                 <div className="flex items-center bg-background/70 border border-white/10 rounded-xl px-3.5 py-2.5">
                   <User className="h-4 w-4 text-bronze shrink-0" />
                   <input
+                    id="footer-name-input"
+                    name="name"
                     type="text"
                     required
                     minLength={2}
@@ -172,12 +174,14 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] tracking-[0.2em] font-mono uppercase text-muted-foreground block">
+                <label htmlFor="footer-phone-input" className="text-[10px] tracking-[0.2em] font-mono uppercase text-muted-foreground block">
                   PHONE NUMBER
                 </label>
                 <div className="flex items-center bg-background/70 border border-white/10 rounded-xl px-3.5 py-2.5">
                   <Phone className="h-4 w-4 text-bronze shrink-0" />
                   <input
+                    id="footer-phone-input"
+                    name="phone"
                     type="tel"
                     required
                     minLength={10}
@@ -215,12 +219,14 @@ export const Footer: React.FC<FooterProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] tracking-[0.2em] font-mono uppercase text-muted-foreground block">
+                  <label htmlFor="footer-date-input" className="text-[10px] tracking-[0.2em] font-mono uppercase text-muted-foreground block">
                     DATE
                   </label>
                   <div className="flex items-center bg-background/70 border border-white/10 rounded-xl px-3 py-2.5">
                     <Calendar className="h-3.5 w-3.5 text-bronze shrink-0" />
                     <input
+                      id="footer-date-input"
+                      name="preferredDate"
                       type="date"
                       min={new Date().toISOString().split('T')[0]}
                       value={date}
@@ -254,10 +260,12 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] tracking-[0.2em] font-mono uppercase text-muted-foreground block">
+                <label htmlFor="footer-notes-input" className="text-[10px] tracking-[0.2em] font-mono uppercase text-muted-foreground block">
                   MESSAGE (OPTIONAL)
                 </label>
                 <textarea
+                  id="footer-notes-input"
+                  name="notes"
                   rows={2}
                   data-clarity-mask="true"
                   value={notes}

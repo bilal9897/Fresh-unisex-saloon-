@@ -199,7 +199,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
                 key={item.id}
                 role="button"
                 tabIndex={0}
-                aria-label={`Open ${item.title}`}
+                aria-label={item.title}
                 onClick={() => {
                   trackEvent('gallery_item_open', {
                     source: 'home_lookbook',

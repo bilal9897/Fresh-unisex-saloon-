@@ -311,7 +311,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           <div className="mb-3 sm:mb-4 relative h-16 w-20 sm:h-20 sm:w-24">
             <NextImage
-              src={settings.logoUrl || '/images/brand/fresh-logo.webp'}
+              src={
+                settings.logoUrl && settings.logoUrl !== '/images/brand/fresh-logo.webp'
+                  ? settings.logoUrl
+                  : '/images/brand/fresh-logo-sm.webp'
+              }
               alt={`${settings.brandName} Logo`}
               fill
               sizes="96px"

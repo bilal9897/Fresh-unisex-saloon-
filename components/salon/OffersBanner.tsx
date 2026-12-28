@@ -55,7 +55,7 @@ export const OffersBanner: React.FC<OffersBannerProps> = ({ offers, onBookOffer 
                     </span>
                   )}
                   {offer.originalPriceInr != null && (
-                    <span className="font-mono text-xs text-neutral-500 line-through">
+                    <span className="font-mono text-xs text-neutral-400 line-through">
                       ₹{offer.originalPriceInr.toLocaleString('en-IN')}
                     </span>
                   )}
