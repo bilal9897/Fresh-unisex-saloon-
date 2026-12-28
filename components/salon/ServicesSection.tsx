@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ArrowRight, Sparkles, Check } from 'lucide-react';
 import { PackageRecord, ServiceCategoryRecord, ServiceRecord, SiteSettings } from '@/lib/types';
 import { trackEvent } from '@/lib/analytics';
+import { useHorizontalCardCarousel } from './useHorizontalCardCarousel';
 
 interface ServicesSectionProps {
   settings: SiteSettings;
@@ -27,6 +28,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [selectedServiceByCat, setSelectedServiceByCat] = useState<Record<string, ServiceRecord>>({});
+
+  const packagesCarousel = useHorizontalCardCarousel({
+    itemCount: packages.length,
+  });
 
   const visibleCategories =
     selectedCategory === 'all'
@@ -284,19 +289,49 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           })}
         </div>
 
-        {/* Grooming Package Deals */}
+        {/* Grooming Package Deals (Swipe Left to Next Card) */}
         {packages.length > 0 && (
           <div id="packages" className="relative scroll-mt-24 pt-4 space-y-5 section-surface-packages-glow rounded-3xl">
-            <div className="space-y-1.5">
-              <span className="eyebrow text-bronze text-[10px] block">BEST VALUE COMBOS</span>
-              <h3 className="display text-3xl sm:text-5xl text-foreground">Package Deals</h3>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-1.5">
+                <span className="eyebrow text-bronze text-[10px] block">BEST VALUE COMBOS</span>
+                <h3 className="display text-3xl sm:text-5xl text-foreground">Package Deals</h3>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                  Swipe left for next combo ({packagesCarousel.activeIndex + 1}/{packages.length})
+                </p>
+              </div>
+
+              {packages.length > 1 && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={packagesCarousel.goPrev}
+                    className="ios-glass-btn-circle cursor-pointer"
+                    aria-label="Previous package deal"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={packagesCarousel.goNext}
+                    className="ios-glass-btn-circle cursor-pointer"
+                    aria-label="Next package deal"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div
+              ref={packagesCarousel.trackRef}
+              {...packagesCarousel.interactionProps}
+              className="flex items-stretch gap-4 sm:gap-6 pb-2 overflow-x-auto snap-x snap-mandatory scrollbar-none ios-smooth-scroll -mx-4 px-4 sm:mx-0 sm:px-0 cursor-grab active:cursor-grabbing select-none"
+            >
               {packages.map((pkg) => (
                 <div
                   key={pkg.id}
-                  className="rounded-2xl border border-white/15 bg-[#141417] p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-2xl hover:border-bronze transition-colors"
+                  className="shrink-0 w-[85vw] sm:w-[370px] md:w-[400px] snap-center rounded-2xl border border-white/15 bg-[#141417] p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-2xl hover:border-bronze transition-colors ios-hardware-card"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -356,6 +391,24 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 </div>
               ))}
             </div>
+
+            {packages.length > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-1">
+                {packages.map((pkg, idx) => (
+                  <button
+                    key={pkg.id}
+                    type="button"
+                    onClick={() => packagesCarousel.scrollToIndex(idx)}
+                    aria-label={`Go to ${pkg.name}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      packagesCarousel.activeIndex === idx
+                        ? 'w-6 bg-bronze'
+                        : 'w-1.5 bg-white/25 hover:bg-white/50'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 

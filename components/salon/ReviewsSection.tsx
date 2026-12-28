@@ -2,10 +2,18 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Star, ExternalLink, MapPin, ChevronDown } from 'lucide-react';
+import {
+  Star,
+  ExternalLink,
+  MapPin,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { SiteSettings } from '@/lib/types';
 import { trackEvent } from '@/lib/analytics';
 import { GoogleLogoIcon } from './GoogleReviewButton';
+import { useHorizontalCardCarousel } from './useHorizontalCardCarousel';
 
 interface ReviewsSectionProps {
   settings: SiteSettings;
@@ -13,6 +21,11 @@ interface ReviewsSectionProps {
 
 export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ settings }) => {
   const { reviewsSummary } = settings;
+  const reviewsCarousel = useHorizontalCardCarousel({
+    itemCount: reviewsSummary.items.length,
+    autoRotateMs: 4200,
+  });
+
   const faqs = [
     {
       q: `Where is ${settings.brandName} located in ${settings.locality}?`,
@@ -79,28 +92,84 @@ export const ReviewsSection: React.FC<ReviewsSectionProps> = ({ settings }) => {
         </div>
 
         {reviewsSummary.items.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {reviewsSummary.items.map((rev, idx) => (
-              <article
-                key={idx}
-                className="rounded-2xl border border-white/10 bg-[#141417] p-5 flex flex-col justify-between space-y-4 shadow-xl"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center gap-1 text-amber-400">
-                    {Array.from({ length: Math.min(5, Math.max(1, rev.rating)) }).map((_, s) => (
-                      <Star key={s} className="h-3.5 w-3.5 fill-current" />
-                    ))}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                Swipe left or auto-rotating ({reviewsCarousel.activeIndex + 1}/{reviewsSummary.items.length})
+              </p>
+
+              {reviewsSummary.items.length > 1 && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={reviewsCarousel.goPrev}
+                    className="ios-glass-btn-circle cursor-pointer"
+                    aria-label="Previous review card"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={reviewsCarousel.goNext}
+                    className="ios-glass-btn-circle cursor-pointer"
+                    aria-label="Next review card"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div
+              ref={reviewsCarousel.trackRef}
+              {...reviewsCarousel.interactionProps}
+              className="flex items-stretch gap-4 sm:gap-5 pb-2 overflow-x-auto snap-x snap-mandatory scrollbar-none ios-smooth-scroll -mx-4 px-4 sm:mx-0 sm:px-0 cursor-grab active:cursor-grabbing select-none"
+            >
+              {reviewsSummary.items.map((rev, idx) => (
+                <article
+                  key={`${rev.author}-${idx}`}
+                  className="shrink-0 w-[85vw] sm:w-[360px] md:w-[400px] snap-center rounded-2xl border border-white/10 bg-[#141417] p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-xl hover:border-bronze transition-colors ios-hardware-card"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 text-amber-400">
+                        {Array.from({ length: Math.min(5, Math.max(1, rev.rating)) }).map((_, s) => (
+                          <Star key={s} className="h-3.5 w-3.5 fill-current" />
+                        ))}
+                      </div>
+                      <span className="font-mono text-[10px] text-neutral-500">
+                        0{idx + 1}
+                      </span>
+                    </div>
+                    <p className="font-sans text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                      &ldquo;{rev.text}&rdquo;
+                    </p>
                   </div>
-                  <p className="font-sans text-xs sm:text-sm text-foreground/90 leading-relaxed">
-                    &ldquo;{rev.text}&rdquo;
-                  </p>
-                </div>
-                <div className="pt-2 border-t border-white/10">
-                  <p className="font-archivo text-xs text-white font-bold">{rev.author}</p>
-                  <p className="font-mono text-[10px] text-bronze uppercase">{rev.tag}</p>
-                </div>
-              </article>
-            ))}
+                  <div className="pt-2 border-t border-white/10">
+                    <p className="font-archivo text-xs text-white font-bold">{rev.author}</p>
+                    <p className="font-mono text-[10px] text-bronze uppercase">{rev.tag}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {reviewsSummary.items.length > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-1">
+                {reviewsSummary.items.map((rev, idx) => (
+                  <button
+                    key={`dot-${rev.author}-${idx}`}
+                    type="button"
+                    onClick={() => reviewsCarousel.scrollToIndex(idx)}
+                    aria-label={`View review ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      reviewsCarousel.activeIndex === idx
+                        ? 'w-6 bg-bronze'
+                        : 'w-1.5 bg-white/25 hover:bg-white/50'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 
