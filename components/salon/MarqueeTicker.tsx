@@ -29,15 +29,15 @@ export const MarqueeTicker: React.FC<MarqueeTickerProps> = ({
   return (
     <div
       aria-hidden="true"
-      className="relative z-10 overflow-hidden border-y border-border/40 bg-[#0d0d10]/85 backdrop-blur-md py-3.5 select-none"
+      className="relative z-20 -my-1 overflow-hidden py-2 sm:py-2.5 border-y border-black/10 bg-white text-[#080707] select-none"
     >
       <div className="flex w-max animate-marquee whitespace-nowrap">
         {repeated.map((item, idx) => (
-          <div key={idx} className="inline-flex items-center gap-6 px-6">
-            <span className="font-mono text-[11px] sm:text-xs tracking-[0.28em] text-foreground/80 uppercase font-medium">
+          <div key={idx} className="inline-flex items-center gap-4 px-4 sm:gap-6 sm:px-6">
+            <span className="font-archivo text-xs sm:text-sm md:text-base font-semibold tracking-wider uppercase text-[#080707]">
               {item}
             </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-bronze/70" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#080707]/45" />
           </div>
         ))}
       </div>
