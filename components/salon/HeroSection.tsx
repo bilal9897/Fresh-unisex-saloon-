@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import NextImage from 'next/image';
-import { ArrowDown, Calendar, Phone, Play, X } from 'lucide-react';
+import { ArrowDown, Calendar, Phone } from 'lucide-react';
 import { SiteSettings } from '@/lib/types';
 import { trackEvent } from '@/lib/analytics';
 
@@ -29,7 +29,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [progress, setProgress] = useState(0);
   const [isReady, setIsReady] = useState(false);
-  const [isTourOpen, setIsTourOpen] = useState(false);
 
   const framesCache = useRef<Map<number, HTMLImageElement>>(new Map());
   const pendingRequests = useRef<Set<number>>(new Set());
@@ -336,22 +335,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <p className="mt-1.5 max-w-xl font-sans text-xs sm:text-sm text-muted-foreground">
             {settings.subBrandName} • {settings.subheadline} • {settings.hoursDisplay}
           </p>
-
-          {settings.heroVideoUrl && (
-            <div className="mt-5 pointer-events-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  trackEvent('gallery_item_open', { source: 'hero_watch_tour', media_type: 'video' });
-                  setIsTourOpen(true);
-                }}
-                className="btn-line !py-2.5 !px-4 text-xs inline-flex items-center gap-2"
-              >
-                <Play className="h-3.5 w-3.5 text-bronze fill-current" />
-                <span>Watch Studio Tour</span>
-              </button>
-            </div>
-          )}
         </div>
 
         {/* Centered Scroll Down Cue */}
@@ -441,39 +424,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Salon Tour Video Lightbox */}
-      {isTourOpen && settings.heroVideoUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${settings.brandName} Studio Tour`}
-          className="fixed inset-0 z-[70] bg-black/95 backdrop-blur-2xl flex items-center justify-center p-4"
-          onClick={() => setIsTourOpen(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-3xl overflow-hidden border border-white/20 bg-black shadow-2xl"
-          >
-            <button
-              type="button"
-              onClick={() => setIsTourOpen(false)}
-              className="absolute top-3 right-3 z-20 h-9 w-9 rounded-full bg-black/70 border border-white/20 text-white flex items-center justify-center hover:bg-black"
-              aria-label="Close tour video"
-            >
-              <X className="h-4 w-4" />
-            </button>
-            <video
-              src={settings.heroVideoUrl}
-              poster={settings.heroPlaceholderImage || '/images/hero/salon-placeholder.webp'}
-              controls
-              autoPlay
-              playsInline
-              className="w-full max-h-[82vh] object-contain"
-            />
-          </div>
-        </div>
-      )}
     </section>
   );
 };
