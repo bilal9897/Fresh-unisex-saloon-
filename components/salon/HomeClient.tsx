@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { AuraBackground } from './AuraBackground';
 import { Header } from './Header';
 import { HeroSection } from './HeroSection';
@@ -48,12 +48,6 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [selectedServiceLabel, setSelectedServiceLabel] = useState<string | null>(null);
 
-  useEffect(() => {
-    const onScroll = () => setIsInHero(window.scrollY < window.innerHeight * 0.75);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   const isAnyModalOpen = isBookingOpen || isReviewOpen || isMediaModalOpen;
 
   const openBooking = (serviceId: string | null = null, serviceLabel: string | null = null) => {
@@ -67,7 +61,11 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <AuraBackground />
       <Header settings={settings} onOpenBooking={() => openBooking()} isHidden={isAnyModalOpen} />
 
-      <HeroSection settings={settings} onOpenBooking={() => openBooking()} />
+      <HeroSection
+        settings={settings}
+        onOpenBooking={() => openBooking()}
+        onHeroActiveChange={setIsInHero}
+      />
 
       <MarqueeTicker
         brandName={settings.brandName}
