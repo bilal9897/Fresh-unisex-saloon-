@@ -1,12 +1,13 @@
-# Separate production Wrangler config for freshsaloon.in (Bilalsalmani9897@gmail.com account).
+# Existing live Worker production Wrangler config for freshsaloon.in (Bilalsalmani9897@gmail.com account).
 # Replace REPLACE_WITH_PROD_D1_ID after running:
 #   npx wrangler d1 create fresh-salon-prod-db
 # R2 upload storage stays optional until R2 is activated in Cloudflare Dashboard.
 
-name = "fresh-salon-prod"
+name = "fresh-unisex-saloon"
 account_id = "55c2745ba1e64dd9aa03901027b1e3d2"
 main = "src/worker.ts"
 workers_dev = true
+preview_urls = true
 compatibility_date = "2025-05-05"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 
