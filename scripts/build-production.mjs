@@ -6,13 +6,26 @@ if (!dbId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(dbId)) {
   console.error("Set FRESH_SALON_PROD_D1_ID to the dedicated production D1 database UUID.");
   process.exit(1);
 }
-const config = readFileSync("wrangler.toml", "utf8");
-const token = 'REPLACE_WITH_PROD_D1_ID';
-if (!config.includes('name = "fresh-unisex-saloon"') ||
-    !config.includes('database_name = "fresh-salon-prod-db"') ||
-    !config.includes('SITE_ENV = "production"') ||
-    !config.includes(token)) {
-  console.error("Production config safety check failed. Refusing to build.");
+
+const configPath = "wrangler.toml";
+let config = readFileSync(configPath, "utf8");
+const token = "REPLACE_WITH_PROD_D1_ID";
+const databaseLine = /^database_id\s*=\s*"([^"]+)"\s*$/m;
+const configuredId = config.match(databaseLine)?.[1];
+if (!/^name\s*=\s*"fresh-unisex-saloon"\s*$/m.test(config) ||
+    !/^account_id\s*=\s*"55c2745ba1e64dd9aa03901027b1e3d2"\s*$/m.test(config) ||
+    !/^database_name\s*=\s*"fresh-salon-prod-db"\s*$/m.test(config) ||
+    !/^SITE_ENV\s*=\s*"production"\s*$/m.test(config) ||
+    (configuredId !== token && configuredId !== dbId)) {
+  console.error("Production config safety check failed. Refusing to continue.");
+  process.exit(1);
+}
+if (configuredId === token) {
+  config = config.replace(databaseLine, `database_id = "${dbId}"`);
+  writeFileSync(configPath, config);
+}
+if (readFileSync(configPath, "utf8").match(databaseLine)?.[1] !== dbId) {
+  console.error("Production database binding verification failed.");
   process.exit(1);
 }
 
@@ -20,8 +33,11 @@ const env = { ...process.env };
 for (const match of config.matchAll(/^(NEXT_PUBLIC_[A-Z0-9_]+)\s*=\s*"([^"]*)"\s*$/gm)) {
   env[match[1]] = match[2];
 }
-writeFileSync("wrangler.toml", config.replace(token, dbId));
+const upload = process.argv.includes("--upload");
+console.log(`Verified fresh-salon-prod-db binding (UUID suffix ${dbId.slice(-8)}) for ${upload ? "version-only upload" : "build"}.`);
 
-const result = spawnSync("npm", ["run", "build:cf"], { env, stdio: "inherit" });
+const result = upload
+  ? spawnSync("npx", ["--no-install", "opennextjs-cloudflare", "upload", "--config", configPath], { env, stdio: "inherit" })
+  : spawnSync("npm", ["run", "build:cf"], { env, stdio: "inherit" });
 if (result.error) console.error(result.error.message);
 process.exit(result.status ?? 1);
