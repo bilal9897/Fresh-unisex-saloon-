@@ -1,4 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const dbId = process.env.FRESH_SALON_PROD_D1_ID?.trim();
@@ -36,8 +38,34 @@ for (const match of config.matchAll(/^(NEXT_PUBLIC_[A-Z0-9_]+)\s*=\s*"([^"]*)"\s
 const upload = process.argv.includes("--upload");
 console.log(`Verified fresh-salon-prod-db binding (UUID suffix ${dbId.slice(-8)}) for ${upload ? "version-only upload" : "build"}.`);
 
-const result = upload
-  ? spawnSync("npx", ["--no-install", "opennextjs-cloudflare", "upload", "--config", configPath], { env, stdio: "inherit" })
-  : spawnSync("npm", ["run", "build:cf"], { env, stdio: "inherit" });
+const secretNames = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "SESSION_SECRET", "OAUTH_ENCRYPTION_KEY"];
+const secrets = Object.fromEntries(secretNames.map(name => [name, env[name]?.trim() || ""]));
+for (const name of secretNames) delete env[name];
+delete env.GOOGLE_REDIRECT_URI;
+let result;
+if (upload) {
+  const missing = secretNames.filter(name => !secrets[name]);
+  if (missing.length) {
+    console.error("Missing protected production Build secrets: " + missing.join(", "));
+    process.exit(1);
+  }
+  if (!secrets.GOOGLE_CLIENT_ID.endsWith(".apps.googleusercontent.com") ||
+      secrets.SESSION_SECRET.length < 32 || secrets.OAUTH_ENCRYPTION_KEY.length < 32 ||
+      secrets.SESSION_SECRET === secrets.OAUTH_ENCRYPTION_KEY) {
+    console.error("Production OAuth or session configuration failed validation.");
+    process.exit(1);
+  }
+  const dir = mkdtempSync(join(tmpdir(), "fresh-salon-secrets-"));
+  const path = join(dir, "worker-secrets.json");
+  try {
+    writeFileSync(path, JSON.stringify(secrets), { mode: 0o600 });
+    console.log("Uploading required protected runtime secrets with candidate version.");
+    result = spawnSync("npx", ["--no-install", "opennextjs-cloudflare", "upload", "--config", configPath, "--secrets-file", path], { env, stdio: "inherit" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+} else {
+  result = spawnSync("npm", ["run", "build:cf"], { env, stdio: "inherit" });
+}
 if (result.error) console.error(result.error.message);
 process.exit(result.status ?? 1);
