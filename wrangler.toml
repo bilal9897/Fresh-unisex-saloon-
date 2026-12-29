@@ -1,8 +1,14 @@
-name = "fresh-salon-staging"
+# Separate production Wrangler config for freshsaloon.in (Bilalsalmani9897@gmail.com account).
+# Replace REPLACE_WITH_PROD_D1_ID after running:
+#   npx wrangler d1 create fresh-salon-prod-db
+# R2 upload storage stays optional until R2 is activated in Cloudflare Dashboard.
+
+name = "fresh-salon-prod"
+account_id = "55c2745ba1e64dd9aa03901027b1e3d2"
 main = "src/worker.ts"
+workers_dev = true
 compatibility_date = "2025-05-05"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
-workers_dev = true
 
 [assets]
 directory = ".open-next/assets"
@@ -10,20 +16,15 @@ binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "fresh-salon-db"
-database_id = "824739a5-db43-49dc-86a6-04805242ab08"
+database_name = "fresh-salon-prod-db"
+database_id = "REPLACE_WITH_PROD_D1_ID"
 migrations_dir = "migrations"
 
-# R2 requires free-tier activation in Cloudflare Dashboard (Workers & Pages -> R2) before binding:
-# Once enabled, run `npx wrangler r2 bucket create fresh-salon-media` and uncomment below.
-# [[r2_buckets]]
-# binding = "FRESH_MEDIA"
-# bucket_name = "fresh-salon-media"
-
 [vars]
-SITE_ENV = "staging"
+SITE_ENV = "production"
 PRODUCTION_DOMAIN = "freshsaloon.in"
 NEXT_PUBLIC_SITE_URL = "https://freshsaloon.in"
+NEXT_PUBLIC_SITE_ENV = "production"
 OLD_DOMAIN = ""
 MIGRATION_TARGET_DOMAIN = "freshsalon.in"
 DOMAIN_MIGRATION_REDIRECTS_ENABLED = "false"
