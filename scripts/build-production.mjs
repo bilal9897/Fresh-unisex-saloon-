@@ -8,7 +8,7 @@ if (!dbId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(dbId)) {
 }
 const config = readFileSync("wrangler.toml", "utf8");
 const token = 'REPLACE_WITH_PROD_D1_ID';
-if (!config.includes('name = "fresh-salon-prod"') ||
+if (!config.includes('name = "fresh-unisex-saloon"') ||
     !config.includes('database_name = "fresh-salon-prod-db"') ||
     !config.includes('SITE_ENV = "production"') ||
     !config.includes(token)) {
