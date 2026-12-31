@@ -96,8 +96,8 @@ body {
 .ios-glass-capsule {
   border-radius: 9999px;
   background: linear-gradient(180deg, rgba(28, 28, 30, 0.85) 0%, rgba(14, 14, 16, 0.92) 100%);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 
     0 16px 36px -6px rgba(0, 0, 0, 0.7),
@@ -172,8 +172,8 @@ body {
   border-radius: 9999px;
   background: linear-gradient(180deg, rgba(28, 28, 30, 0.95) 0%, rgba(14, 14, 16, 0.98) 100%);
   color: #ffffff;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 
     0 16px 36px -6px rgba(0, 0, 0, 0.7),
@@ -256,8 +256,8 @@ body {
   border-radius: 9999px;
   background: linear-gradient(180deg, rgba(28, 28, 30, 0.95) 0%, rgba(14, 14, 16, 0.98) 100%);
   color: #ffffff;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   font-family: var(--font-sans);
   font-size: 0.82rem;
@@ -339,12 +339,23 @@ body {
 
 @media (max-width: 768px) {
   .aura-blob {
-    opacity: 0.24;
+    opacity: 0.16;
+  }
+  .aura-blob:nth-child(n + 2) {
+    display: none;
   }
   .aura-a,
   .aura-b,
   .aura-c {
     animation: none;
+  }
+  .ios-glass-capsule,
+  .ios-glass-btn-circle,
+  .ios-btn-dark-pill,
+  .btn-solid,
+  .btn-line {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }
 

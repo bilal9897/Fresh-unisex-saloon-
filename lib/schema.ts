@@ -21,6 +21,13 @@ export interface FaqEntry {
 const fullUrl = (path: string) =>
   path === '/' ? SITE_URL : `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 
+function toIso8601Utc(raw?: string): string {
+  if (!raw) return '2026-12-27T00:00:00Z';
+  const normalized = raw.includes('T') ? raw : `${raw.replace(' ', 'T')}Z`;
+  const ms = Date.parse(normalized);
+  return Number.isNaN(ms) ? '2026-12-27T00:00:00Z' : new Date(ms).toISOString();
+}
+
 export function buildWebSiteNode(settings: SiteSettings) {
   return {
     '@type': 'WebSite',
@@ -351,7 +358,7 @@ export function buildGalleryJsonLd(settings: SiteSettings, galleryItems: Gallery
       description: item.description || item.altText || item.title,
       thumbnailUrl: fullUrl(item.posterUrl || settings.ogImageUrl),
       contentUrl: fullUrl(item.mediaUrl),
-      uploadDate: settings.updatedAt || '2026-12-27T00:00:00+05:30',
+      uploadDate: toIso8601Utc(settings.updatedAt),
       publisher: { '@id': `${SITE_URL}/#salon` },
     }));
 

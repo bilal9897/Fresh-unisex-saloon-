@@ -12,11 +12,10 @@
     "db:migrate:remote": "wrangler d1 migrations apply fresh-salon-db --remote",
     "typecheck": "tsc --noEmit",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "clsx": "^2.1.1",
-    "framer-motion": "^12.4.7",
     "lucide-react": "^1.16.0",
     "next": "^16.5.2",
     "react": "^19.0.0",

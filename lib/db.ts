@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { revalidatePath } from 'next/cache';
 import { getDb } from './env';
 import {
@@ -208,7 +209,7 @@ function mapBeforeAfter(row: Record<string, unknown>): BeforeAfterRecord {
   };
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const db = await getDb();
   if (!db) return FALLBACK_SITE_SETTINGS;
   try {
@@ -220,9 +221,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   } catch {
     return FALLBACK_SITE_SETTINGS;
   }
-}
+});
 
-export async function getSeoPage(routePath: string): Promise<SeoPageRecord | null> {
+export const getSeoPage = cache(async (routePath: string): Promise<SeoPageRecord | null> => {
   const db = await getDb();
   const fallback = FALLBACK_SEO_PAGES.find((p) => p.routePath === routePath) || null;
   if (!db) return fallback;
@@ -246,7 +247,7 @@ export async function getSeoPage(routePath: string): Promise<SeoPageRecord | nul
   } catch {
     return fallback;
   }
-}
+});
 
 export function isOfferCurrentlyActive(offer: OfferRecord, nowMs = Date.now()): boolean {
   if (!offer.isPublished) return false;
@@ -272,7 +273,7 @@ export interface PublicSiteBundle {
   seoPages: SeoPageRecord[];
 }
 
-export async function getPublicSiteData(): Promise<PublicSiteBundle> {
+export const getPublicSiteData = cache(async (): Promise<PublicSiteBundle> => {
   const db = await getDb();
   if (!db) {
     return {
@@ -343,7 +344,7 @@ export async function getPublicSiteData(): Promise<PublicSiteBundle> {
       seoPages: FALLBACK_SEO_PAGES,
     };
   }
-}
+});
 
 export async function bumpContentVersionAndRevalidate(db: D1Database): Promise<void> {
   try {

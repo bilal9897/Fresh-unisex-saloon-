@@ -27,6 +27,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [progress, setProgress] = useState(0);
   const [isReady, setIsReady] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
 
   const framesCache = useRef<Map<number, HTMLImageElement>>(new Map());
   const pendingRequests = useRef<Set<number>>(new Set());
@@ -208,7 +209,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   }, [drawFrame]);
 
   useEffect(() => {
-    let animationFrameId: number;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setHeroInView(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let animationFrameId = 0;
 
     const handleScroll = () => {
       if (!containerRef.current) return;
@@ -242,7 +254,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    animationFrameId = requestAnimationFrame(handleScroll);
+    if (window.scrollY > 0) {
+      animationFrameId = requestAnimationFrame(handleScroll);
+    }
 
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -340,7 +354,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Centered Scroll Down Cue */}
-        {beat1Active && (
+        {beat1Active && heroInView && (
           <div className="pointer-events-none absolute inset-x-0 bottom-24 sm:bottom-28 md:bottom-24 z-30 flex flex-col items-center justify-center text-center transition-opacity duration-500">
             <div className="flex flex-col items-center gap-2 text-muted-foreground/90 animate-bounce">
               <span className="font-mono text-[10px] sm:text-xs tracking-[0.25em] text-muted-foreground/90 uppercase font-semibold">

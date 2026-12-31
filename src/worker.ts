@@ -17,6 +17,25 @@ function isStagingOrLocalHost(hostname: string): boolean {
   return STAGING_SUFFIXES.some((s) => h.endsWith(s));
 }
 
+function isCacheablePublicGet(request: Request, url: URL): boolean {
+  if (request.method !== 'GET') return false;
+  if (
+    url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/_next/')
+  ) {
+    return false;
+  }
+  if (
+    url.searchParams.has('gtm_debug') ||
+    url.searchParams.has('fresh_gtm_preview') ||
+    url.searchParams.has('preview')
+  ) {
+    return false;
+  }
+  return true;
+}
+
 const worker = {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -54,19 +73,27 @@ const worker = {
       return Response.redirect(`${url.origin}${cleanPath}${url.search}`, 301);
     }
 
-    // Dynamic D1 Redirect Manager (skip /admin, /api, /_next)
-    if (
-      env.DB &&
+    const isPublicRoute =
       !url.pathname.startsWith('/admin') &&
       !url.pathname.startsWith('/api/') &&
-      !url.pathname.startsWith('/_next/')
-    ) {
+      !url.pathname.startsWith('/_next/');
+
+    let contentVersion = 0;
+
+    // Combined D1 pre-flight for public routes: active redirect lookup + content_version key for edge cache
+    if (env.DB && isPublicRoute) {
       try {
-        const rule = await env.DB.prepare(
-          `SELECT id, target_url, status_code FROM redirects WHERE source_path = ? AND is_active = 1 LIMIT 1`
-        )
-          .bind(url.pathname)
-          .first<{ id: string; target_url: string; status_code: number }>();
+        const [rule, verRow] = await Promise.all([
+          env.DB.prepare(
+            `SELECT id, target_url, status_code FROM redirects WHERE source_path = ? AND is_active = 1 LIMIT 1`
+          )
+            .bind(url.pathname)
+            .first<{ id: string; target_url: string; status_code: number }>(),
+          request.method === 'GET'
+            ? env.DB.prepare(`SELECT content_version FROM site_settings WHERE id = 'default' LIMIT 1`)
+                .first<{ content_version: number }>()
+            : Promise.resolve(null),
+        ]);
 
         if (rule) {
           ctx.waitUntil(
@@ -80,8 +107,25 @@ const worker = {
             : `${url.origin}${rule.target_url.startsWith('/') ? '' : '/'}${rule.target_url}`;
           return Response.redirect(target, rule.status_code === 302 ? 302 : 301);
         }
+        contentVersion = Number(verRow?.content_version ?? 0);
       } catch {
-        // Proceed normally if redirects table query fails
+        // Proceed normally if D1 query fails
+      }
+    }
+
+    const canEdgeCache = isProdSite && isCacheablePublicGet(request, url);
+    const defaultCache = canEdgeCache
+      ? ((caches as unknown as { default?: Cache }).default ?? null)
+      : null;
+    const cacheKeyUrl = canEdgeCache
+      ? new URL(`https://edge-cache.freshsaloon.in/v${contentVersion}${url.pathname}${url.search}`)
+      : null;
+    const cacheReq = cacheKeyUrl ? new Request(cacheKeyUrl.toString(), { method: 'GET' }) : null;
+
+    if (defaultCache && cacheReq) {
+      const hit = await defaultCache.match(cacheReq);
+      if (hit) {
+        return hit;
       }
     }
 
@@ -92,11 +136,27 @@ const worker = {
       headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 
-    return new Response(response.body, {
+    if (isCacheablePublicGet(request, url) && response.status === 200) {
+      // Enable Browser Back/Forward Cache (avoid Next.js default `no-store`) and edge caching
+      headers.set(
+        'Cache-Control',
+        isProdSite
+          ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+          : 'private, max-age=0, must-revalidate'
+      );
+    }
+
+    const finalResponse = new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers,
     });
+
+    if (defaultCache && cacheReq && response.status === 200) {
+      ctx.waitUntil(defaultCache.put(cacheReq, finalResponse.clone()).catch(() => {}));
+    }
+
+    return finalResponse;
   },
 };
 

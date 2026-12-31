@@ -155,9 +155,8 @@ export function sanitizeAnalyticsParams(params?: AnalyticsParams): Record<string
   return clean;
 }
 
-export function loadExternalAnalytics(): void {
+function injectExternalScripts(): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (!isExternalAnalyticsEligible()) return;
   if (window.__freshGtmLoaded) return;
 
   initConsentDefaults();
@@ -213,6 +212,40 @@ export function loadExternalAnalytics(): void {
     window.gtag?.('js', new Date());
     window.gtag?.('config', gaId, { send_page_view: false });
   }
+}
+
+export function loadExternalAnalytics(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (!isExternalAnalyticsEligible()) return;
+  if (window.__freshGtmLoaded) return;
+
+  initConsentDefaults();
+
+  // In GTM Preview mode, attach immediately; otherwise defer external tag bundle until user intent or 2.6s idle
+  if (isGtmPreviewDebugSession()) {
+    injectExternalScripts();
+    return;
+  }
+
+  let triggered = false;
+  let timerId = 0;
+
+  const trigger = () => {
+    if (triggered) return;
+    triggered = true;
+    window.clearTimeout(timerId);
+    window.removeEventListener('pointerdown', trigger);
+    window.removeEventListener('scroll', trigger);
+    window.removeEventListener('keydown', trigger);
+    window.removeEventListener('touchstart', trigger);
+    injectExternalScripts();
+  };
+
+  window.addEventListener('pointerdown', trigger, { once: true, passive: true });
+  window.addEventListener('scroll', trigger, { once: true, passive: true });
+  window.addEventListener('keydown', trigger, { once: true, passive: true });
+  window.addEventListener('touchstart', trigger, { once: true, passive: true });
+  timerId = window.setTimeout(trigger, 3800);
 }
 
 function sendFirstPartyBeacon(eventName: AnalyticsEventName, params: Record<string, string | number | boolean>) {
@@ -288,8 +321,14 @@ export function trackPageView(pathname: string, search = ''): void {
   if (lastTrackedPageKey === dedupeKey) return;
   lastTrackedPageKey = dedupeKey;
 
+  const pagePath = safeSearch ? `${pathname}?${safeSearch}` : pathname;
+  const pageLocation = `${window.location.origin}${pagePath}`;
+  const pageReferrer = document.referrer ? document.referrer.slice(0, 300) : '';
+
   trackEvent('page_view', {
-    page_path: safeSearch ? `${pathname}?${safeSearch}` : pathname,
+    page_path: pagePath,
+    page_location: pageLocation,
     page_title: document.title,
+    ...(pageReferrer ? { page_referrer: pageReferrer } : {}),
   });
 }

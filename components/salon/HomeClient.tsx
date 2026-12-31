@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AuraBackground } from './AuraBackground';
 import { Header } from './Header';
@@ -10,9 +10,6 @@ import { OffersBanner } from './OffersBanner';
 import { AboutSection } from './AboutSection';
 import { FloatingBottomBar } from './FloatingBottomBar';
 import { GoogleReviewButton } from './GoogleReviewButton';
-
-const ServicesSection = dynamic(() => import('./ServicesSection').then((m) => m.ServicesSection));
-const Footer = dynamic(() => import('./Footer').then((m) => m.Footer));
 import {
   GalleryRecord,
   OfferRecord,
@@ -22,8 +19,10 @@ import {
   SiteSettings,
 } from '@/lib/types';
 
+const ServicesSection = dynamic(() => import('./ServicesSection').then((m) => m.ServicesSection));
 const GallerySection = dynamic(() => import('./GallerySection').then((m) => m.GallerySection));
 const ReviewsSection = dynamic(() => import('./ReviewsSection').then((m) => m.ReviewsSection));
+const Footer = dynamic(() => import('./Footer').then((m) => m.Footer));
 const GoogleReviewModal = dynamic(
   () => import('./GoogleReviewModal').then((m) => m.GoogleReviewModal),
   { ssr: false }
@@ -90,34 +89,42 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <AboutSection settings={settings} />
 
       <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 650px' }}>
-        <ServicesSection
-          settings={settings}
-          categories={categories}
-          services={services}
-          packages={packages}
-          onSelectService={(id, name) => openBooking(id, name)}
-        />
+        <Suspense fallback={null}>
+          <ServicesSection
+            settings={settings}
+            categories={categories}
+            services={services}
+            packages={packages}
+            onSelectService={(id, name) => openBooking(id, name)}
+          />
+        </Suspense>
       </div>
 
       <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 600px' }}>
-        <GallerySection
-          settings={settings}
-          galleryItems={galleryItems}
-          onOpenBooking={() => openBooking()}
-          onModalStateChange={setIsMediaModalOpen}
-        />
+        <Suspense fallback={null}>
+          <GallerySection
+            settings={settings}
+            galleryItems={galleryItems}
+            onOpenBooking={() => openBooking()}
+            onModalStateChange={setIsMediaModalOpen}
+          />
+        </Suspense>
       </div>
 
       <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 550px' }}>
-        <ReviewsSection settings={settings} />
+        <Suspense fallback={null}>
+          <ReviewsSection settings={settings} />
+        </Suspense>
       </div>
 
-      <Footer
-        settings={settings}
-        categories={categories}
-        services={services}
-        onOpenBooking={() => openBooking()}
-      />
+      <Suspense fallback={null}>
+        <Footer
+          settings={settings}
+          categories={categories}
+          services={services}
+          onOpenBooking={() => openBooking()}
+        />
+      </Suspense>
 
       <FloatingBottomBar
         settings={settings}

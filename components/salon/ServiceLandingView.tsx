@@ -162,6 +162,31 @@ export const ServiceLandingView: React.FC<ServiceLandingViewProps> = ({
           )}
         </section>
 
+        <section className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze">
+              EXPLORE OTHER TREATMENTS
+            </span>
+            <div className="flex items-center gap-3 text-[11px] font-mono text-muted-foreground">
+              <Link href="/gallery" className="hover:text-bronze transition-colors">Work Gallery</Link>
+              <Link href="/contact" className="hover:text-bronze transition-colors">Contact &amp; Map</Link>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {allCategories
+              .filter((c) => c.id !== category.id && c.isPublished)
+              .map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/services/${c.slug}`}
+                  className="px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 hover:border-bronze text-xs font-mono text-foreground transition-colors"
+                >
+                  {c.title}
+                </Link>
+              ))}
+          </div>
+        </section>
+
         <div className="rounded-2xl border border-white/10 bg-[#141417] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-mono text-bronze">

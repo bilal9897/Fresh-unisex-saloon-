@@ -49,8 +49,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
     const el = scrollContainerRef.current;
     if (!el) return;
     el.addEventListener('scroll', checkScroll, { passive: true });
-    checkScroll();
-    return () => el.removeEventListener('scroll', checkScroll);
+    const rafId = window.requestAnimationFrame(checkScroll);
+    return () => {
+      el.removeEventListener('scroll', checkScroll);
+      window.cancelAnimationFrame(rafId);
+    };
   }, [visibleCategories.length]);
 
   const scroll = (direction: 'left' | 'right') => {
