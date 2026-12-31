@@ -8,6 +8,11 @@ account_id = "55c2745ba1e64dd9aa03901027b1e3d2"
 main = "src/worker.ts"
 compatibility_date = "2025-05-05"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+workers_dev = true
+
+routes = [
+  { pattern = "freshsaloon.in", custom_domain = true }
+]
 
 [assets]
 directory = ".open-next/assets"
@@ -16,7 +21,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "fresh-salon-prod-db"
-database_id = "REPLACE_WITH_PROD_D1_ID"
+database_id = "b0f51336-b972-46ce-9f8f-f0e80dc781bc"
 migrations_dir = "migrations"
 
 [vars]

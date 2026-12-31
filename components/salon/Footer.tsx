@@ -49,9 +49,14 @@ export const Footer: React.FC<FooterProps> = ({
     label: settings.hoursDisplay,
     detail: settings.hoursDisplay,
   });
+  const [minDate, setMinDate] = useState('');
+  const [currentYear, setCurrentYear] = useState<number | string>('2026');
 
   useEffect(() => {
     setIstStatus(getSalonOpenStatusIST(settings));
+    const now = new Date();
+    setMinDate(now.toISOString().split('T')[0]);
+    setCurrentYear(now.getFullYear());
   }, [settings]);
 
   const phoneHref = `tel:${settings.phone.replace(/[^\d+]/g, '')}`;
@@ -228,7 +233,7 @@ export const Footer: React.FC<FooterProps> = ({
                       id="footer-date-input"
                       name="preferredDate"
                       type="date"
-                      min={new Date().toISOString().split('T')[0]}
+                      min={minDate || undefined}
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
                       className="[color-scheme:dark] bg-transparent text-xs text-foreground focus:outline-none w-full ml-2"
@@ -479,7 +484,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Legal Bar */}
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] font-mono text-muted-foreground">
           <span>
-            © {new Date().getFullYear()} {settings.subBrandName.toUpperCase()} • {settings.locality.toUpperCase()}, {settings.region.toUpperCase()}
+            © {currentYear} {settings.subBrandName.toUpperCase()} • {settings.locality.toUpperCase()}, {settings.region.toUpperCase()}
           </span>
 
           <div className="flex items-center gap-5">

@@ -32,7 +32,7 @@ Key nearby competitors ranking for Mangalore salon & grooming searches include:
     - `/services/haircuts` — Haircuts & Beard Trim in Balmatta, Mangalore
     - `/services/shaving` — Classic & Luxury Shaving
     - `/services/hair-treatments` — Hair Spa, Keratin, Smoothening & Hair Botox
-    - `/services/face-skin` — Facials, De-Tan & Clean-Up
+    - `/services/face-and-skin` — Facials, De-Tan & Clean-Up
     - `/services/massage` — Head, Shoulder & Relaxing Spa Massage
 - **Structured Data (`@graph`) Deployed**:
   - `WebSite` + `BeautySalon` / `HairSalon` / `LocalBusiness` with GeoCoordinates (`12.8697389, 74.8452722`), OpeningHoursSpecification (`08:30–21:00`), ContactPoint, SameAs (Instagram + Google Review link).
