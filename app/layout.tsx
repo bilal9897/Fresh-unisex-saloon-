@@ -14,12 +14,12 @@ import { ANALYTICS_CONFIG, IS_PRODUCTION_ENV, SITE_LOCALE, SITE_URL } from '@/li
 import { AnalyticsAndConsent } from '@/components/analytics/AnalyticsAndConsent';
 
 const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' });
-const archivoBlack = Archivo_Black({ weight: '400', subsets: ['latin'], variable: '--font-archivo', display: 'swap', preload: false });
+const archivoBlack = Archivo_Black({ weight: '400', subsets: ['latin'], variable: '--font-archivo', display: 'swap' });
 const manrope = Manrope({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 const doto = Doto({ subsets: ['latin'], variable: '--font-doto', display: 'swap', preload: false });
 const playfair = Playfair_Display({ subsets: ['latin'], style: ['italic'], weight: ['600', '700'], variable: '--font-serif', display: 'swap', preload: false });
-const cinzel = Cinzel({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-cinzel', display: 'swap', preload: false });
+const cinzel = Cinzel({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-cinzel', display: 'swap' });
 
 export async function generateMetadata(): Promise<Metadata> {
   const env = await getRuntimeEnv();
