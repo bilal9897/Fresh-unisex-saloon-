@@ -33,8 +33,8 @@ async function firstDraft(){
  save();update();
  if(note)try{
  const r=await fetch('/api/review/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:selected,rating:stars,detail:note,variation:0})});
- if(r.ok){const data=await r.json();if(data.draft)review.value=data.draft}
- }catch{}
+ if(r.ok){const data=await r.json();if(data.draft)review.value=data.draft}else{console.warn('Draft unavailable',r.status,(await r.json().catch(()=>({}))).code||'fallback')}
+ }catch{console.warn('Draft unavailable: connection')}
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  busy=false;base=review.value;applyStaff();
 }
