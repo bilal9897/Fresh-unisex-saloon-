@@ -23,9 +23,9 @@ function renderDraft(){
  if(aiDraft && aiInput===signature()){review.value=aiDraft;return}
  const name=serviceName();
  const label=({'Hair Cut (Men)':'haircut','Hair Cut (Women)':'haircut','Beard':'beard grooming'}[name]||name.toLowerCase());
- base=note||['','Very disappointed with','Disappointed with','Mixed feelings about','Happy with','Really happy with'][rating]+' my '+label+'.';
+ base=note||["","I was very disappointed with","I wasn't happy with","I had mixed feelings about","I was happy with","I was really pleased with"][rating]+" my "+label+" here.";
  const suffix=['','Very disappointed with the staff.','Disappointed with the staff.','Staff behaviour was okay.','The staff treated me well.','Really liked how the staff treated me.'][staff];
- review.value=staff&&base.trim().split(/\s+/).length+suffix.split(' ').length<=15&&!/staff|team|barber|stylist/i.test(base)?base.trim()+(/[.!?]$/.test(base.trim())?' ':'. ')+suffix:base;
+ review.value=staff&&base.trim().split(/\s+/).length+suffix.split(' ').length<=24&&!/staff|team|barber|stylist/i.test(base)?base.trim()+(/[.!?]$/.test(base.trim())?' ':'. ')+suffix:base;
 }
 staffInputs.forEach(r=>r.addEventListener('change',()=>{staff=Number(r.value);generate()}));
 async function firstDraft(){
