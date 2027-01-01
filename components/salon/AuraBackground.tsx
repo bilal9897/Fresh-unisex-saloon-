@@ -4,11 +4,7 @@ import React from 'react';
 
 export const AuraBackground: React.FC = () => {
   return (
-    <div
-      aria-hidden="true"
-      style={{ contain: 'strict' }}
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0A0A0A]"
-    >
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0A0A0A]">
       <div className="absolute inset-0">
         <div
           className="aura-blob md:aura-a left-[-10%] top-[5%] h-[60vw] w-[60vw]"

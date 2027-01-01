@@ -20,6 +20,13 @@ function isStagingOrLocalHost(hostname: string): boolean {
 function isCacheablePublicGet(request: Request, url: URL): boolean {
   if (request.method !== 'GET') return false;
   if (
+    request.headers.has('rsc') ||
+    request.headers.has('next-router-prefetch') ||
+    request.headers.has('next-router-state-tree')
+  ) {
+    return false;
+  }
+  if (
     url.pathname.startsWith('/admin') ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/_next/')
@@ -78,9 +85,82 @@ const worker = {
       !url.pathname.startsWith('/api/') &&
       !url.pathname.startsWith('/_next/');
 
+    const canEdgeCache = isProdSite && isCacheablePublicGet(request, url);
+    const defaultCache = canEdgeCache
+      ? ((caches as unknown as { default?: Cache }).default ?? null)
+      : null;
+    const cacheKeyUrl = canEdgeCache
+      ? new URL(`${url.origin}/__edge_cache${url.pathname}${url.search}`)
+      : null;
+    const cacheReq = cacheKeyUrl ? new Request(cacheKeyUrl.toString(), { method: 'GET' }) : null;
+
+    if (defaultCache && cacheReq) {
+      const hit = await defaultCache.match(cacheReq);
+      if (hit) {
+        const cachedVersion = hit.headers.get('X-Fresh-Content-Version') || '0';
+        const cachedAt = Number(hit.headers.get('X-Fresh-Cached-At') || '0');
+        if (env.DB && Date.now() - cachedAt > 15_000) {
+          ctx.waitUntil(
+            (async () => {
+              try {
+                const [rule, verRow] = await Promise.all([
+                  env.DB!.prepare(
+                    `SELECT id FROM redirects WHERE source_path = ? AND is_active = 1 LIMIT 1`
+                  )
+                    .bind(url.pathname)
+                    .first<{ id: string }>(),
+                  env.DB!.prepare(
+                    `SELECT content_version FROM site_settings WHERE id = 'default' LIMIT 1`
+                  ).first<{ content_version: number }>(),
+                ]);
+                const liveVersion = String(verRow?.content_version ?? 0);
+                if (rule) {
+                  await defaultCache.delete(cacheReq);
+                } else if (liveVersion !== cachedVersion) {
+                  const freshRes = await openNextWorker.fetch(
+                    new Request(request.url, { method: 'GET' }),
+                    env,
+                    ctx
+                  );
+                  if (freshRes.status === 200) {
+                    const freshHeaders = new Headers(freshRes.headers);
+                    freshHeaders.set(
+                      'Cache-Control',
+                      'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+                    );
+                    freshHeaders.set('X-Fresh-Content-Version', liveVersion);
+                    freshHeaders.set('X-Fresh-Cached-At', String(Date.now()));
+                    freshHeaders.set('X-Fresh-Edge-Cache', 'MISS');
+                    await defaultCache.put(
+                      cacheReq,
+                      new Response(freshRes.body, {
+                        status: freshRes.status,
+                        statusText: freshRes.statusText,
+                        headers: freshHeaders,
+                      })
+                    );
+                  }
+                }
+              } catch {
+                // Background revalidation error must not affect served response
+              }
+            })()
+          );
+        }
+
+        const hitHeaders = new Headers(hit.headers);
+        hitHeaders.set('X-Fresh-Edge-Cache', 'HIT');
+        return new Response(hit.body, {
+          status: hit.status,
+          statusText: hit.statusText,
+          headers: hitHeaders,
+        });
+      }
+    }
+
     let contentVersion = 0;
 
-    // Combined D1 pre-flight for public routes: active redirect lookup + content_version key for edge cache
+    // Combined D1 pre-flight for public routes on cache miss or non-cacheable requests
     if (env.DB && isPublicRoute) {
       try {
         const [rule, verRow] = await Promise.all([
@@ -113,22 +193,6 @@ const worker = {
       }
     }
 
-    const canEdgeCache = isProdSite && isCacheablePublicGet(request, url);
-    const defaultCache = canEdgeCache
-      ? ((caches as unknown as { default?: Cache }).default ?? null)
-      : null;
-    const cacheKeyUrl = canEdgeCache
-      ? new URL(`https://edge-cache.freshsaloon.in/v${contentVersion}${url.pathname}${url.search}`)
-      : null;
-    const cacheReq = cacheKeyUrl ? new Request(cacheKeyUrl.toString(), { method: 'GET' }) : null;
-
-    if (defaultCache && cacheReq) {
-      const hit = await defaultCache.match(cacheReq);
-      if (hit) {
-        return hit;
-      }
-    }
-
     const response = await openNextWorker.fetch(request, env, ctx);
     const headers = new Headers(response.headers);
 
@@ -144,6 +208,11 @@ const worker = {
           ? 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
           : 'private, max-age=0, must-revalidate'
       );
+      if (isProdSite) {
+        headers.set('X-Fresh-Content-Version', String(contentVersion));
+        headers.set('X-Fresh-Cached-At', String(Date.now()));
+        headers.set('X-Fresh-Edge-Cache', 'MISS');
+      }
     }
 
     const finalResponse = new Response(response.body, {

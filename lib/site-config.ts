@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { SiteSettings } from './types';
+import { getEnvValue, getRuntimeEnv } from './env';
 import { FALLBACK_SITE_SETTINGS } from './seed-fallback';
 
 const DEFAULT_PRODUCTION_DOMAIN = 'https://freshsaloon.in';
@@ -110,7 +111,7 @@ export interface PageMetaInput {
   noindex?: boolean;
 }
 
-export function buildPageMetadata({
+export async function buildPageMetadata({
   title,
   description,
   path,
@@ -120,10 +121,15 @@ export function buildPageMetadata({
   ogAlt = 'Fresh Salon — Fresh Unisex Saloon, Mangalore',
   type = 'website',
   noindex = false,
-}: PageMetaInput): Metadata {
+}: PageMetaInput): Promise<Metadata> {
+  const env = await getRuntimeEnv();
+  const runtimeSiteUrl = getEnvValue(env, 'NEXT_PUBLIC_SITE_URL', SITE_URL).replace(/\/+$/, '');
+  const runtimeSiteEnv = getEnvValue(env, 'SITE_ENV', IS_PRODUCTION_ENV ? 'production' : 'staging');
+  const isProdRuntime = runtimeSiteEnv === 'production';
+
   const normalizedPath = path === '/' ? '/' : `/${path.replace(/^\/+|\/+$/g, '')}`;
-  const canonicalUrl = `${SITE_URL}${normalizedPath === '/' ? '' : normalizedPath}`;
-  const allowIndex = IS_PRODUCTION_ENV && !noindex;
+  const canonicalUrl = `${runtimeSiteUrl}${normalizedPath === '/' ? '' : normalizedPath}`;
+  const allowIndex = isProdRuntime && !noindex;
 
   return {
     title,

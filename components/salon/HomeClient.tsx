@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AuraBackground } from './AuraBackground';
 import { Header } from './Header';
@@ -89,42 +89,36 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       <AboutSection settings={settings} />
 
       <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 650px' }}>
-        <Suspense fallback={null}>
-          <ServicesSection
-            settings={settings}
-            categories={categories}
-            services={services}
-            packages={packages}
-            onSelectService={(id, name) => openBooking(id, name)}
-          />
-        </Suspense>
+        <ServicesSection
+          settings={settings}
+          categories={categories}
+          services={services}
+          packages={packages}
+          onSelectService={(id, name) => openBooking(id, name)}
+        />
       </div>
 
       <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 600px' }}>
-        <Suspense fallback={null}>
-          <GallerySection
-            settings={settings}
-            galleryItems={galleryItems}
-            onOpenBooking={() => openBooking()}
-            onModalStateChange={setIsMediaModalOpen}
-          />
-        </Suspense>
+        <GallerySection
+          settings={settings}
+          galleryItems={galleryItems}
+          onOpenBooking={() => openBooking()}
+          onModalStateChange={setIsMediaModalOpen}
+        />
       </div>
 
       <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 550px' }}>
-        <Suspense fallback={null}>
-          <ReviewsSection settings={settings} />
-        </Suspense>
+        <ReviewsSection settings={settings} />
       </div>
 
-      <Suspense fallback={null}>
+      <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 750px' }}>
         <Footer
           settings={settings}
           categories={categories}
           services={services}
           onOpenBooking={() => openBooking()}
         />
-      </Suspense>
+      </div>
 
       <FloatingBottomBar
         settings={settings}

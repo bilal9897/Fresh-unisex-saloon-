@@ -334,8 +334,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               fill
               sizes="96px"
               className="object-contain"
-              priority
-              fetchPriority="high"
+              loading="eager"
             />
           </div>
 

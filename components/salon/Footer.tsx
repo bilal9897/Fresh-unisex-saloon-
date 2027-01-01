@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   MapPin,
@@ -51,6 +51,8 @@ export const Footer: React.FC<FooterProps> = ({
   });
   const [minDate, setMinDate] = useState('');
   const [currentYear, setCurrentYear] = useState<number | string>('2026');
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const [mapVisible, setMapVisible] = useState(false);
 
   useEffect(() => {
     setIstStatus(getSalonOpenStatusIST(settings));
@@ -58,6 +60,25 @@ export const Footer: React.FC<FooterProps> = ({
     setMinDate(now.toISOString().split('T')[0]);
     setCurrentYear(now.getFullYear());
   }, [settings]);
+
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setMapVisible(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setMapVisible(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '500px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const phoneHref = `tel:${settings.phone.replace(/[^\d+]/g, '')}`;
   const whatsappUrl = `https://wa.me/${settings.whatsappNumber}`;
@@ -375,21 +396,26 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#131316] min-h-[280px] flex flex-col justify-between p-4 shadow-2xl">
-              <iframe
-                title={`${settings.subBrandName} Location`}
-                src={settings.mapsEmbedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  width: '100%',
-                  height: '100%',
-                  border: 0,
-                  filter: 'invert(90%) hue-rotate(180deg) brightness(85%) contrast(110%)',
-                }}
-              />
+            <div
+              ref={mapContainerRef}
+              className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#131316] min-h-[280px] flex flex-col justify-between p-4 shadow-2xl"
+            >
+              {mapVisible && (
+                <iframe
+                  title={`${settings.subBrandName} Location`}
+                  src={settings.mapsEmbedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    border: 0,
+                    filter: 'invert(90%) hue-rotate(180deg) brightness(85%) contrast(110%)',
+                  }}
+                />
+              )}
               <a
                 href={settings.mapsPlaceUrl}
                 target="_blank"

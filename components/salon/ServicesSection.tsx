@@ -49,11 +49,23 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
     const el = scrollContainerRef.current;
     if (!el) return;
     el.addEventListener('scroll', checkScroll, { passive: true });
-    const rafId = window.requestAnimationFrame(checkScroll);
-    return () => {
-      el.removeEventListener('scroll', checkScroll);
-      window.cancelAnimationFrame(rafId);
-    };
+    if (typeof IntersectionObserver !== 'undefined') {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            checkScroll();
+            obs.disconnect();
+          }
+        },
+        { rootMargin: '200px 0px' }
+      );
+      obs.observe(el);
+      return () => {
+        el.removeEventListener('scroll', checkScroll);
+        obs.disconnect();
+      };
+    }
+    return () => el.removeEventListener('scroll', checkScroll);
   }, [visibleCategories.length]);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -184,7 +196,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 </div>
 
                 <div className="relative z-10 flex items-center justify-between gap-2 pb-3 border-b border-white/10">
-                  <span className="eyebrow bg-background/80 backdrop-blur-md px-2.5 py-1 text-[10px] text-bronze border border-white/15 rounded-full font-bold truncate">
+                  <span className="eyebrow bg-background/90 px-2.5 py-1 text-[10px] text-bronze border border-white/15 rounded-full font-bold truncate">
                     {cat.badge || cat.title.toUpperCase()}
                   </span>
                   <Link

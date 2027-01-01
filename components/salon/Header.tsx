@@ -23,7 +23,8 @@ export const Header: React.FC<HeaderProps> = ({ settings, onOpenBooking, isHidde
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    if (!mobileMenuOpen) return;
+    document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = '';
     };

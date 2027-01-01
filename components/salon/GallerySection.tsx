@@ -51,7 +51,8 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
   }, [selectedItem, onModalStateChange]);
 
   useEffect(() => {
-    document.body.style.overflow = selectedItem ? 'hidden' : '';
+    if (!selectedItem) return;
+    document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = '';
     };
@@ -115,7 +116,22 @@ export const GallerySection: React.FC<GallerySectionProps> = ({
     const el = scrollContainerRef.current;
     if (!el) return;
     el.addEventListener('scroll', checkScroll, { passive: true });
-    checkScroll();
+    if (typeof IntersectionObserver !== 'undefined') {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            checkScroll();
+            obs.disconnect();
+          }
+        },
+        { rootMargin: '200px 0px' }
+      );
+      obs.observe(el);
+      return () => {
+        el.removeEventListener('scroll', checkScroll);
+        obs.disconnect();
+      };
+    }
     return () => el.removeEventListener('scroll', checkScroll);
   }, [previewItems.length]);
 
