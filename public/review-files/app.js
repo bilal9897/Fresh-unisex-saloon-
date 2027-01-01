@@ -11,32 +11,32 @@ let expandedServices=false;
 let staff=0,rating=0,started=false,editing=false,busy=false;
 const detail=$('detail'),key='fresh-visit-v1';
 function save(){
- try{sessionStorage.setItem(key,JSON.stringify({service:service.value,other:other.value,rating,staff,base,text:review.value,editing,time:Date.now()}))}catch{}
+ try{sessionStorage.setItem(key,JSON.stringify({service:service.value,other:other.value,rating,staff,base,requested,note,aiDraft,aiInput,text:review.value,editing,time:Date.now()}))}catch{}
 }
 function serviceName(){return service.value==='Other'?other.value.trim():service.value}
 function ready(){return Boolean(serviceName()&&rating)}
 const staffInputs=[...document.querySelectorAll('input[name="staff"]')];
-let base='';
-function applyStaff(){
- if(started&&!editing&&!busy){
+let base='',requested=false,note='',aiDraft='',aiInput='';
+function signature(){return JSON.stringify([serviceName(),rating,staff,note])}
+function renderDraft(){
+ if(!ready()){review.value='';return}
+ if(aiDraft && aiInput===signature()){review.value=aiDraft;return}
+ const name=serviceName();
+ const label=({'Hair Cut (Men)':'haircut','Hair Cut (Women)':'haircut','Beard':'beard grooming'}[name]||name.toLowerCase());
+ base=note||['','Very disappointed with','Disappointed with','Mixed feelings about','Happy with','Really happy with'][rating]+' my '+label+'.';
  const suffix=['','Very disappointed with the staff.','Disappointed with the staff.','Staff behaviour was okay.','The staff treated me well.','Really liked how the staff treated me.'][staff];
  review.value=staff&&base.trim().split(/\s+/).length+suffix.split(' ').length<=15&&!/staff|team|barber|stylist/i.test(base)?base.trim()+(/[.!?]$/.test(base.trim())?' ':'. ')+suffix:base;
- }
- if(started)save();
- update();
 }
-staffInputs.forEach(r=>r.addEventListener('change',()=>{staff=Number(r.value);applyStaff()}));
+staffInputs.forEach(r=>r.addEventListener('change',()=>{staff=Number(r.value);generate()}));
 async function firstDraft(){
- const selected=serviceName(),stars=rating,note=detail.value.trim();
- started=busy=true;
- review.value=note||['','Very disappointed with','Disappointed with','Mixed feelings about','Happy with','Really happy with'][stars]+' my '+({'Hair Cut (Men)':'haircut','Hair Cut (Women)':'haircut','Beard':'beard trim'}[selected]||selected.toLowerCase())+'.';
+ requested=busy=true;
+ const input=signature();
  save();update();
- if(note)try{
- const r=await fetch('/api/review/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:selected,rating:stars,detail:note,variation:0})});
- if(r.ok){const data=await r.json();if(data.draft)review.value=data.draft}else{console.warn('Draft unavailable',r.status,(await r.json().catch(()=>({}))).code||'fallback')}
- }catch{console.warn('Draft unavailable: connection')}
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- busy=false;base=review.value;applyStaff();
+ try{
+ const r=await fetch('/api/review/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:serviceName(),rating,staff,detail:note,variation:0})});
+ if(r.ok){const data=await r.json();if(data.draft){aiDraft=data.draft;aiInput=input}}
+ }catch{}
+ busy=false;renderDraft();save();update();
 }
 const shortcuts=[...document.querySelectorAll('.quick')];
 function update(){
@@ -55,7 +55,13 @@ servicePicker.dataset.empty=String(!service.value);$('rating-value').textContent
  $('draft-help').hidden=true;
 }
 function generate(){
- if(!started&&ready()){firstDraft();return}
+ if(!editing&&!busy){
+  if(!started&&ready()){started=true;note=detail.value.trim()}
+  if(started){
+   renderDraft();
+   if(ready()&&!requested&&(staff||note)){firstDraft();return}
+  }
+ }
  if(started)save();
  update();
 }
@@ -78,6 +84,7 @@ review.oninput=()=>{save();$('copy-message').hidden=true};
 try{
  const previous=JSON.parse(sessionStorage.getItem(key));
  if(previous&&Date.now()-previous.time<1800000){
+ requested=previous.requested??true;note=previous.note||'';aiDraft=previous.aiDraft||'';aiInput=previous.aiInput||'';
  staff=previous.staff||0;base=previous.base||previous.text;started=true;editing=previous.editing;rating=previous.rating;
  service.value=previous.service;other.value=previous.other;review.value=previous.text;
  radios.forEach(r=>r.checked=Number(r.value)===rating);syncOtherService();
