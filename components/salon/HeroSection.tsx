@@ -28,6 +28,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [progress, setProgress] = useState(0);
   const [isReady, setIsReady] = useState(false);
   const [heroInView, setHeroInView] = useState(true);
+  const [bounceActive, setBounceActive] = useState(false);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setBounceActive(true), 3500);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const framesCache = useRef<Map<number, HTMLImageElement>>(new Map());
   const pendingRequests = useRef<Set<number>>(new Set());
@@ -355,7 +361,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Centered Scroll Down Cue */}
         {beat1Active && heroInView && (
           <div className="pointer-events-none absolute inset-x-0 bottom-24 sm:bottom-28 md:bottom-24 z-30 flex flex-col items-center justify-center text-center transition-opacity duration-500">
-            <div className="flex flex-col items-center gap-2 text-muted-foreground/90 animate-bounce">
+            <div className={`flex flex-col items-center gap-2 text-muted-foreground/90 ${bounceActive ? 'animate-bounce' : ''}`}>
               <span className="font-mono text-[10px] sm:text-xs tracking-[0.25em] text-muted-foreground/90 uppercase font-semibold">
                 SCROLL DOWN
               </span>

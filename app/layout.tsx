@@ -19,7 +19,7 @@ const manrope = Manrope({ subsets: ['latin'], variable: '--font-sans', display: 
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 const doto = Doto({ subsets: ['latin'], variable: '--font-doto', display: 'swap', preload: false });
 const playfair = Playfair_Display({ subsets: ['latin'], style: ['italic'], weight: ['600', '700'], variable: '--font-serif', display: 'swap', preload: false });
-const cinzel = Cinzel({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-cinzel', display: 'swap' });
+const cinzel = Cinzel({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-cinzel', display: 'swap', preload: false });
 
 export async function generateMetadata(): Promise<Metadata> {
   const env = await getRuntimeEnv();

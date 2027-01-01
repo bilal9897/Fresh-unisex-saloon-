@@ -80,6 +80,7 @@ const CLARITY_ID_PATTERN = /^[a-z0-9]{6,20}$/i;
 
 const recentEventTimestamps = new Map<string, number>();
 let lastTrackedPageKey = '';
+let lastTrackedPageUrl = '';
 
 export function isProductionHostname(hostname: string): boolean {
   const normalized = hostname.toLowerCase().trim();
@@ -323,7 +324,9 @@ export function trackPageView(pathname: string, search = ''): void {
 
   const pagePath = safeSearch ? `${pathname}?${safeSearch}` : pathname;
   const pageLocation = `${window.location.origin}${pagePath}`;
-  const pageReferrer = document.referrer ? document.referrer.slice(0, 300) : '';
+  const externalReferrer = document.referrer ? document.referrer.slice(0, 300) : '';
+  const pageReferrer = lastTrackedPageUrl || externalReferrer;
+  lastTrackedPageUrl = pageLocation;
 
   trackEvent('page_view', {
     page_path: pagePath,

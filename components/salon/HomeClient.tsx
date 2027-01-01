@@ -2,12 +2,9 @@
 
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
-import { AuraBackground } from './AuraBackground';
 import { Header } from './Header';
 import { HeroSection } from './HeroSection';
-import { MarqueeTicker } from './MarqueeTicker';
 import { OffersBanner } from './OffersBanner';
-import { AboutSection } from './AboutSection';
 import { FloatingBottomBar } from './FloatingBottomBar';
 import { GoogleReviewButton } from './GoogleReviewButton';
 import {
@@ -38,6 +35,9 @@ interface HomeClientProps {
   packages: PackageRecord[];
   activeOffers: OfferRecord[];
   galleryItems: GalleryRecord[];
+  auraSlot?: React.ReactNode;
+  marqueeSlot?: React.ReactNode;
+  aboutSlot?: React.ReactNode;
 }
 
 export const HomeClient: React.FC<HomeClientProps> = ({
@@ -47,6 +47,9 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   packages,
   activeOffers,
   galleryItems,
+  auraSlot,
+  marqueeSlot,
+  aboutSlot,
 }) => {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
@@ -65,7 +68,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
 
   return (
     <main id="top" className="relative min-h-screen bg-background text-foreground">
-      <AuraBackground />
+      {auraSlot}
       <Header settings={settings} onOpenBooking={() => openBooking()} isHidden={isAnyModalOpen} />
 
       <HeroSection
@@ -74,19 +77,14 @@ export const HomeClient: React.FC<HomeClientProps> = ({
         onHeroActiveChange={setIsInHero}
       />
 
-      <MarqueeTicker
-        brandName={settings.brandName}
-        subBrandName={settings.subBrandName}
-        locality={`${settings.landmark} • ${settings.locality}`}
-        hoursDisplay={settings.hoursDisplay}
-      />
+      {marqueeSlot}
 
       <OffersBanner
         offers={activeOffers}
         onBookOffer={(title) => openBooking(null, `Offer: ${title}`)}
       />
 
-      <AboutSection settings={settings} />
+      {aboutSlot}
 
       <div style={{ contentVisibility: 'auto', containIntrinsicSize: '0 650px' }}>
         <ServicesSection

@@ -3,6 +3,9 @@ import { getPublicSiteData, getSeoPage } from '@/lib/db';
 import { buildPageMetadata } from '@/lib/site-config';
 import { buildHomeJsonLd } from '@/lib/schema';
 import { HomeClient } from '@/components/salon/HomeClient';
+import { AuraBackground } from '@/components/salon/AuraBackground';
+import { MarqueeTicker } from '@/components/salon/MarqueeTicker';
+import { AboutSection } from '@/components/salon/AboutSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +47,16 @@ export default async function HomePage() {
         packages={data.packages}
         activeOffers={data.activeOffers}
         galleryItems={data.galleryItems}
+        auraSlot={<AuraBackground />}
+        marqueeSlot={
+          <MarqueeTicker
+            brandName={data.settings.brandName}
+            subBrandName={data.settings.subBrandName}
+            locality={`${data.settings.landmark} • ${data.settings.locality}`}
+            hoursDisplay={data.settings.hoursDisplay}
+          />
+        }
+        aboutSlot={<AboutSection settings={data.settings} />}
       />
     </>
   );

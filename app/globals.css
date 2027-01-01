@@ -352,10 +352,11 @@ body {
   .ios-glass-capsule,
   .ios-glass-btn-circle,
   .ios-btn-dark-pill,
+  .ios-btn-light-pill,
   .btn-solid,
   .btn-line {
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

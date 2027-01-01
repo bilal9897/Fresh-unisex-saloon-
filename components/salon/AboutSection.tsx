@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { SiteSettings } from '@/lib/types';
 import { Reveal } from './Reveal';

@@ -99,7 +99,7 @@ const worker = {
       if (hit) {
         const cachedVersion = hit.headers.get('X-Fresh-Content-Version') || '0';
         const cachedAt = Number(hit.headers.get('X-Fresh-Cached-At') || '0');
-        if (env.DB && Date.now() - cachedAt > 15_000) {
+        if (env.DB && Date.now() - cachedAt > 5_000) {
           ctx.waitUntil(
             (async () => {
               try {

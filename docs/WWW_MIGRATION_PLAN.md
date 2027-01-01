@@ -35,4 +35,15 @@ Example redirects once `www.freshsaloon.in` is attached to `fresh-salon-prod`:
    - Delete or update the legacy `www` CNAME record so Cloudflare Worker Custom Domain can attach cleanly.
 2. Add `{ pattern = "www.freshsaloon.in", custom_domain = true }` to `routes` in `wrangler.production.toml` (or add `www.freshsaloon.in` under **Workers & Pages -> `fresh-salon-prod` -> Settings -> Domains & Routes**).
 3. Keep Cloudflare Pages project `freshsaloon` (`freshsaloon.pages.dev`) intact for 14+ days so rollback only requires restoring `CNAME www -> freshsaloon.pages.dev`.
-4. Verify with `curl -I "https://www.freshsaloon.in/services?utm_source=test"` -> expects `HTTP/2 301` and `Location: https://freshsaloon.in/services?utm_source=test`.
+## 4. Cutover Execution Log & Pre-Cutover DNS Backup (Completed 2027-01-01 UTC)
+
+- **Backed-Up Pre-Cutover DNS Records (`freshsaloon.in`, Zone `51307f0912bdac8408a79d8b86e0620d`)**:
+  - `CNAME` | `www` (`www.freshsaloon.in`) | `freshsaloon.pages.dev` | `Proxied` | `Auto`
+  - `TXT` | `freshsaloon.in` | `"google-site-verification=HwchgOWCpx7695nOWeCBOdVBY78NOJsbo4fdOav5Jsw"` | `DNS only` | `Auto`
+  - `Worker` (`AAAA`) | `freshsaloon.in` | `fresh-salon-prod` | `Proxied` | `Auto`
+- **Cutover Performed**:
+  - Removed conflicting `www` CNAME after recording its target above.
+  - Added Custom Domain `www.freshsaloon.in` to `fresh-salon-prod` and declared it in `wrangler.production.toml`.
+  - Edge SSL active (`*.www.freshsaloon.in, freshsaloon.in, www.freshsaloon.in` — Active, expires `2027-04-01`).
+  - Live `301` verified: `https://www.freshsaloon.in/services?utm_source=cutover_check` -> `301` -> `https://freshsaloon.in/services?utm_source=cutover_check` (`200`).
+- **Rollback**: Remove `www.freshsaloon.in` custom domain from `fresh-salon-prod` and restore `CNAME www -> freshsaloon.pages.dev` (Proxied).

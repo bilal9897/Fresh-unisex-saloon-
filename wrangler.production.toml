@@ -11,7 +11,8 @@ compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 workers_dev = true
 
 routes = [
-  { pattern = "freshsaloon.in", custom_domain = true }
+  { pattern = "freshsaloon.in", custom_domain = true },
+  { pattern = "www.freshsaloon.in", custom_domain = true }
 ]
 
 [assets]
