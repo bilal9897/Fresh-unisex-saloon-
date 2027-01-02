@@ -22,6 +22,7 @@ const control = 'min-h-10 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs t
 export function PackageManager({ csrfToken, packages, r2Configured, onRefresh }: Props) {
   const [form, setForm] = useState(empty);
   const [editing, setEditing] = useState<PackageRecord | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
@@ -60,10 +61,12 @@ export function PackageManager({ csrfToken, packages, r2Configured, onRefresh }:
   function reset() {
     setEditing(null);
     setForm(empty());
+    setFormOpen(false);
   }
 
   function edit(pkg: PackageRecord) {
     setEditing(pkg);
+    setFormOpen(true);
     setForm({
       name: pkg.name, description: pkg.description, price: String(pkg.priceInr),
       original: pkg.originalPriceInr == null ? '' : String(pkg.originalPriceInr),
@@ -71,7 +74,7 @@ export function PackageManager({ csrfToken, packages, r2Configured, onRefresh }:
       duration: pkg.durationMinutes == null ? '' : String(pkg.durationMinutes),
       includes: pkg.includes.join('\n'), image: pkg.imageUrl, published: pkg.isPublished,
     });
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo(0, 0);
   }
 
   function save(e: React.FormEvent) {
@@ -124,11 +127,11 @@ export function PackageManager({ csrfToken, packages, r2Configured, onRefresh }:
     <section className="rounded-2xl border border-white/10 bg-[#141417] p-4 sm:p-5 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><h3 className="font-archivo text-lg text-white">Grooming Packages</h3><p className="text-xs text-neutral-400">{packages.filter(p => p.isPublished).length} published · {packages.length} total</p></div>
-        <button type="button" className={control} disabled={busy} onClick={() => { reset(); formRef.current?.scrollIntoView({ behavior: 'smooth' }); }}><Plus className="inline h-4 w-4 mr-1" /> New package</button>
+        <button type="button" className={control} disabled={busy} onClick={() => { reset(); setFormOpen(true); }}><Plus className="inline h-4 w-4 mr-1" /> New package</button>
       </div>
       {status && <p role="status" className="rounded-xl border border-white/15 p-3 text-sm text-white">{status}</p>}
-      <div className="space-y-2">
-        {packages.length === 0 && <p className="text-sm text-neutral-400">No packages yet. Create one below.</p>}
+      {!formOpen && <div className="space-y-2">
+        {packages.length === 0 && <p className="text-sm text-neutral-400">No packages yet. Tap New package to create one.</p>}
         {packages.map((pkg, i) => (
           <article key={pkg.id} className="rounded-xl border border-white/10 p-3 space-y-3">
             <div className="flex items-start justify-between gap-3">
@@ -144,9 +147,9 @@ export function PackageManager({ csrfToken, packages, r2Configured, onRefresh }:
             </div>
           </article>
         ))}
-      </div>
-      <form ref={formRef} onSubmit={save} className="space-y-4 border-t border-white/10 pt-4 scroll-mt-24">
-        <div className="flex items-center justify-between gap-2"><h4 className="font-archivo text-base text-white">{editing ? 'Edit ' + editing.name : 'Create package'}</h4>{editing && <button type="button" className={control} onClick={reset} disabled={busy}>Cancel</button>}</div>
+      </div>}
+      {formOpen && <form ref={formRef} onSubmit={save} className="space-y-4 border-t border-white/10 pt-4 scroll-mt-24">
+        <div className="flex items-center justify-between gap-2"><h4 className="font-archivo text-base text-white">{editing ? 'Edit ' + editing.name : 'Create package'}</h4><button type="button" className={control} onClick={reset} disabled={busy}>Cancel</button></div>
         <fieldset disabled={busy} className="space-y-3 min-w-0">
           <label className="block text-xs text-neutral-300 space-y-1">Package name<input className={field} required minLength={2} maxLength={160} value={form.name} onChange={e => set('name', e.target.value)} /></label>
           <label className="block text-xs text-neutral-300 space-y-1">Description<textarea className={field} rows={2} maxLength={500} value={form.description} onChange={e => set('description', e.target.value)} /></label>
@@ -173,7 +176,7 @@ export function PackageManager({ csrfToken, packages, r2Configured, onRefresh }:
           <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={form.published} onChange={e => set('published', e.target.checked)} /> Published on website</label>
           <button type="submit" className="ios-btn-dark-pill !py-2.5 !px-4 text-xs font-bold"><Save className="h-4 w-4 text-bronze" /> {editing ? 'Save changes' : 'Create package'}</button>
         </fieldset>
-      </form>
+      </form>}
     </section>
   );
 }

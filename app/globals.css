@@ -709,3 +709,16 @@ body {
   .signature-hero__button--booking::before { animation: none; }
   .signature-hero__button, .signature-header { transition: none; }
 }
+
+/* Admin-only readable touch controls, without affecting the public salon website. */
+@media (max-width: 640px) {
+  .salon-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .salon-admin select, .salon-admin textarea {
+    font-size: 16px;
+    min-height: 44px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .salon-admin input[type="file"] { max-width: 100%; min-width: 0; }
+  .salon-admin input[type="checkbox"] { width: 20px; height: 20px; }
+}

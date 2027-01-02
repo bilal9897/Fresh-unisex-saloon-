@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ListPagination } from './ListPagination';
 import { ArrowUp, ArrowDown, Upload, Trash2, Save } from 'lucide-react';
 import { BeforeAfterRecord, GalleryRecord } from '@/lib/types';
 import { optimizeImageForUpload } from '@/lib/client-image-optimize';
@@ -20,6 +21,9 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
   r2Configured = false,
   onRefresh,
 }) => {
+  const [view, setView] = useState<'items' | 'add' | 'before'>('items');
+  const [page, setPage] = useState(0);
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(galleryItems.length / 8) - 1));
   const [statusMsg, setStatusMsg] = useState('');
   const [savingGallery, setSavingGallery] = useState(false);
   const [title, setTitle] = useState('');
@@ -131,6 +135,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
     setMimeType('');
     setFileSize(0);
     setStatusMsg('Gallery item published.');
+    setView('items');
     await onRefresh();
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : 'Unable to save gallery item. Try again.');
@@ -208,8 +213,11 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {!r2Configured && (
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-2">
+        {([['items','Gallery'],['add','+ Media'],['before','Before / After']] as const).map(([v,label]) => <button key={v} type="button" onClick={() => setView(v)} className={`rounded-xl border border-white/10 px-3 py-2.5 text-xs font-medium min-h-11 ${view === v ? 'bg-white text-black' : 'bg-white/5'}`}>{label}</button>)}
+      </div>
+      {view !== 'items' && !r2Configured && (
         <div className="rounded-xl border border-amber-400/30 bg-amber-950/20 px-4 py-3 text-xs text-amber-200 leading-relaxed">
           <strong>Media Uploads Paused:</strong> Cloudflare R2 (<code className="text-amber-100">FRESH_MEDIA</code>) is currently skipped to avoid billing activation. Existing studio images &amp; videos continue working normally, and you can still manage items via direct URLs/paths and edit alt text.
         </div>
@@ -222,7 +230,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
       )}
 
       {/* Upload Photo or Video */}
-      <form onSubmit={handleSaveGalleryItem} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-4">
+      {view === 'add' && <form onSubmit={handleSaveGalleryItem} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-archivo text-base text-white">Add Gallery Photo or Video</h2>
           {r2Configured && <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
@@ -294,10 +302,10 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
             <span>{savingGallery ? 'Publishing…' : 'Publish Item'}</span>
           </button>
         </div>
-      </form>
+      </form>}
 
       {/* Before / After Builder */}
-      <form onSubmit={handleSaveBeforeAfter} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
+      {view === 'before' && <form onSubmit={handleSaveBeforeAfter} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
         <h3 className="font-archivo text-sm text-white">Create Before &amp; After Comparison ({beforeAfterPairs.length})</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input type="text" required placeholder="Transformation Title" value={baTitle} onChange={(e) => setBaTitle(e.target.value)} className="rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
@@ -328,16 +336,16 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
         <button type="submit" className="ios-btn-dark-pill !py-2 !px-4 text-xs font-bold">
           Publish Before &amp; After Pair
         </button>
-      </form>
+      </form>}
 
       {/* Gallery Items Table */}
-      <div className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
+      {view === 'items' && <div className="rounded-2xl border border-white/10 bg-[#141417] p-3 sm:p-5 space-y-3">
         <h3 className="font-archivo text-base text-white">Gallery Items ({galleryItems.length})</h3>
         <div className="divide-y divide-white/5">
-          {galleryItems.map((item, idx) => (
+          {galleryItems.slice(currentPage*8, currentPage*8+8).map((item) => (
             <div key={item.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="px-2 py-0.5 rounded-full bg-white/5 text-[10px] font-mono text-bronze uppercase">{item.mediaType}</span>
                   <span className="text-sm font-semibold text-white">{item.title}</span>
                   <span className="text-xs font-mono text-muted-foreground">({item.category})</span>
@@ -355,14 +363,15 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
-                <button type="button" onClick={() => void handleMove(idx, -1)} className="p-1.5 rounded-lg bg-white/5"><ArrowUp className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => void handleMove(idx, 1)} className="p-1.5 rounded-lg bg-white/5"><ArrowDown className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => void handleDelete(item.id, 'item')} className="p-1.5 rounded-lg bg-red-950/30 text-red-300"><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => void handleMove(galleryItems.findIndex(i => i.id === item.id), -1)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5"><ArrowUp className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => void handleMove(galleryItems.findIndex(i => i.id === item.id), 1)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5"><ArrowDown className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => void handleDelete(item.id, 'item')} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-red-950/30 text-red-300"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             </div>
           ))}
         </div>
-      </div>
+        <ListPagination page={currentPage} count={galleryItems.length} pageSize={8} onChange={setPage} />
+      </div>}
     </div>
   );
 };

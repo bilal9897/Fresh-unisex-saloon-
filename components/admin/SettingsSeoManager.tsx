@@ -26,6 +26,7 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
   redirects,
   onRefresh,
 }) => {
+  const [view, setView] = useState<'business' | 'seo' | 'redirects'>('business');
   const [form, setForm] = useState<SiteSettings>(settings);
   const [slotsText, setSlotsText] = useState(settings.bookingTimeSlots.join(', '));
   const [specialHours, setSpecialHours] = useState<SpecialHourEntry[]>(settings.specialHours);
@@ -225,7 +226,10 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
   const labelClass = 'block text-xs uppercase tracking-wider text-neutral-400 mb-1.5';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-2">
+        {([['business','Business'],['seo','SEO'],['redirects','Redirects']] as const).map(([v,label]) => <button key={v} type="button" onClick={() => setView(v)} className={`rounded-xl border border-white/10 px-3 py-2.5 text-xs font-medium min-h-11 ${view === v ? 'bg-white text-black' : 'bg-white/5'}`}>{label}</button>)}
+      </div>
       {statusMsg && (
         <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
           {statusMsg}
@@ -233,7 +237,7 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
       )}
 
       {/* Business Settings */}
-      <form
+      {view === 'business' && <form
         onSubmit={handleSaveSettings}
         className="rounded-3xl border border-white/10 bg-[#121114] p-6 space-y-6"
       >
@@ -658,10 +662,10 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
             ))}
           </div>
         </div>
-      </form>
+      </form>}
 
       {/* SEO Metadata Editor */}
-      <form
+      {view === 'seo' && <form
         onSubmit={handleSaveSeoPage}
         className="rounded-3xl border border-white/10 bg-[#121114] p-6 space-y-5"
       >
@@ -760,10 +764,10 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
             <Save className="w-3.5 h-3.5" /> Save Page SEO
           </button>
         </div>
-      </form>
+      </form>}
 
       {/* Redirect Manager */}
-      <div className="rounded-3xl border border-white/10 bg-[#121114] p-6 space-y-5">
+      {view === 'redirects' && <div className="rounded-3xl border border-white/10 bg-[#121114] p-4 sm:p-6 space-y-5">
         <div className="border-b border-white/10 pb-4">
           <h2 className="text-lg font-medium text-white">301 / 302 Redirect Manager</h2>
           <p className="text-xs text-neutral-400 mt-1 flex items-center gap-1.5">
@@ -859,7 +863,7 @@ export const SettingsSeoManager: React.FC<SettingsSeoManagerProps> = ({
             </div>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

@@ -1,16 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ListPagination } from './ListPagination';
 import { ArrowUp, ArrowDown, Plus, Trash2, Eye, EyeOff, Upload, Save } from 'lucide-react';
-import { PackageRecord, ServiceCategoryRecord, ServiceRecord } from '@/lib/types';
+import { ServiceCategoryRecord, ServiceRecord } from '@/lib/types';
 import { optimizeImageForUpload } from '@/lib/client-image-optimize';
-import { PackageManager } from './PackageManager';
 
 interface ServicesManagerProps {
   csrfToken: string;
   categories: ServiceCategoryRecord[];
   services: ServiceRecord[];
-  packages: PackageRecord[];
   r2Configured?: boolean;
   onRefresh: () => Promise<void>;
 }
@@ -19,13 +18,17 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
   csrfToken,
   categories,
   services,
-  packages,
   r2Configured = false,
   onRefresh,
 }) => {
   const [statusMsg, setStatusMsg] = useState('');
   const [previewService, setPreviewService] = useState<ServiceRecord | null>(null);
 
+  const [view, setView] = useState<'list' | 'form' | 'category'>('list');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const filtered = services.filter(s => (s.name + ' ' + s.description + ' ' + (categories.find(c => c.id === s.categoryId)?.title || '')).toLowerCase().includes(query.toLowerCase().trim()));
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / 8) - 1));
   // New Category form
   const [catTitle, setCatTitle] = useState('');
   const [catSlug, setCatSlug] = useState('');
@@ -43,6 +46,9 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
   const [svcPublished, setSvcPublished] = useState(true);
   const [svcPopular, setSvcPopular] = useState(false);
 
+  const resetService = () => {
+    setEditingSvcId(null); setSvcCatId(categories[0]?.id || 'cat-haircuts'); setSvcName(''); setSvcDesc(''); setSvcPrice('200'); setSvcOrigPrice(''); setSvcDuration(''); setSvcImage(''); setSvcPublished(true); setSvcPopular(false); setPreviewService(null);
+  };
   const apiCall = async (url: string, method: string, body?: unknown) => {
     const res = await fetch(url, {
       method,
@@ -93,6 +99,7 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
       setCatSlug('');
       setCatSubtitle('');
       setStatusMsg('Category created and published.');
+      setView('list');
       await onRefresh();
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : 'Error creating category');
@@ -116,13 +123,8 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
         isPopular: svcPopular,
       };
       await apiCall('/api/admin/services', editingSvcId ? 'PATCH' : 'POST', payload);
-      setEditingSvcId(null);
-      setSvcName('');
-      setSvcDesc('');
-      setSvcPrice('200');
-      setSvcOrigPrice('');
-      setSvcDuration('');
-      setSvcImage('');
+      resetService();
+      setView('list');
       setStatusMsg(editingSvcId ? 'Service updated live.' : 'Service added live.');
       await onRefresh();
     } catch (err) {
@@ -160,7 +162,12 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-2">
+        <button type="button" onClick={() => setView('list')} className={`rounded-xl border border-white/10 px-3 py-2.5 text-xs font-medium min-h-11 ${view === 'list' ? 'bg-white text-black' : 'bg-white/5'}`}>Services</button>
+        <button type="button" onClick={() => { resetService(); setView('form'); }} className={`rounded-xl border border-white/10 px-3 py-2.5 text-xs font-medium min-h-11 ${view === 'form' ? 'bg-white text-black' : 'bg-white/5'}`}>+ Service</button>
+        <button type="button" onClick={() => setView('category')} className={`rounded-xl border border-white/10 px-3 py-2.5 text-xs font-medium min-h-11 ${view === 'category' ? 'bg-white text-black' : 'bg-white/5'}`}>+ Category</button>
+      </div>
       {statusMsg && (
         <div className="rounded-xl border border-bronze/40 bg-[#18181d] px-4 py-2.5 text-xs font-mono text-bronze">
           {statusMsg}
@@ -168,21 +175,20 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
       )}
 
       {/* Service Create / Edit Form */}
-      <form onSubmit={handleSaveService} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-4">
+      {view === 'form' && <form onSubmit={handleSaveService} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-archivo text-base text-white">
             {editingSvcId ? 'Edit Service' : 'Add New Service'}
           </h2>
-          {editingSvcId && (
+          {(
             <button
               type="button"
               onClick={() => {
-                setEditingSvcId(null);
-                setSvcName('');
+                resetService(); setView('list');
               }}
               className="text-xs font-mono text-muted-foreground hover:text-white"
             >
-              Cancel Edit
+              Cancel
             </button>
           )}
         </div>
@@ -308,9 +314,9 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
             <span>{editingSvcId ? 'Update & Publish' : 'Add Service'}</span>
           </button>
         </div>
-      </form>
+      </form>}
 
-      {previewService && (
+      {view === 'form' && previewService && (
         <div className="rounded-2xl border border-bronze/40 bg-[#18181d] p-4 flex items-center justify-between gap-4">
           <div>
             <span className="font-mono text-[10px] text-bronze uppercase">LIVE CARD PREVIEW</span>
@@ -324,10 +330,12 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
       )}
 
       {/* Existing Services List */}
-      <div className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
-        <h3 className="font-archivo text-base text-white">Services ({services.length})</h3>
+      {view === 'list' && <div className="rounded-2xl border border-white/10 bg-[#141417] p-3 sm:p-5 space-y-3">
+        <h3 className="font-archivo text-base text-white">Services ({filtered.length})</h3>
+        <input type="search" aria-label="Search services" placeholder="Search name or category" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} className="w-full rounded-xl bg-black/40 border border-white/10 p-3 text-white text-sm" />
+        {!filtered.length && <p className="text-sm text-neutral-400">No matching services.</p>}
         <div className="divide-y divide-white/5">
-          {services.map((svc, idx) => (
+          {filtered.slice(currentPage*8, currentPage*8+8).map((svc) => (
             <div key={svc.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -342,19 +350,19 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
                 <p className="text-xs text-muted-foreground truncate">{svc.description}</p>
               </div>
               <div className="flex items-center gap-1.5">
-                <button type="button" onClick={() => void handleMoveService(idx, -1)} className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10" title="Move Up">
+                <button type="button" onClick={() => void handleMoveService(services.findIndex(s => s.id === svc.id), -1)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10" title="Move Up">
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" onClick={() => void handleMoveService(idx, 1)} className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10" title="Move Down">
+                <button type="button" onClick={() => void handleMoveService(services.findIndex(s => s.id === svc.id), 1)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10" title="Move Down">
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" onClick={() => void handleToggleServicePublish(svc)} className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10" title="Toggle Publish">
+                <button type="button" onClick={() => void handleToggleServicePublish(svc)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10" title="Toggle Publish">
                   {svc.isPublished ? <Eye className="h-3.5 w-3.5 text-emerald-400" /> : <EyeOff className="h-3.5 w-3.5 text-amber-400" />}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setEditingSvcId(svc.id);
+                    setEditingSvcId(svc.id); setView('form'); setPreviewService(null);
                     setSvcCatId(svc.categoryId);
                     setSvcName(svc.name);
                     setSvcDesc(svc.description);
@@ -365,21 +373,22 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
                     setSvcPublished(svc.isPublished);
                     setSvcPopular(svc.isPopular);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-white"
+                  className="min-h-10 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-white"
                 >
                   Edit
                 </button>
-                <button type="button" onClick={() => void handleDeleteService(svc.id, svc.name)} className="p-1.5 rounded-lg bg-red-950/30 hover:bg-red-900/50 text-red-300" title="Delete">
+                <button type="button" onClick={() => void handleDeleteService(svc.id, svc.name)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-red-950/30 hover:bg-red-900/50 text-red-300" title="Delete">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
           ))}
         </div>
-      </div>
+        <ListPagination page={currentPage} count={filtered.length} pageSize={8} onChange={setPage} />
+      </div>}
 
-      {/* Add Category & Package Forms */}
-      <div className="grid grid-cols-1 gap-5">
+      {/* Add Category */}
+      {view === 'category' && <div className="grid grid-cols-1 gap-5">
         <form onSubmit={handleCreateCategory} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
           <h3 className="font-archivo text-sm text-white">Create Service Category</h3>
           <input type="text" required placeholder="Category title" value={catTitle} onChange={(e) => setCatTitle(e.target.value)} className="w-full rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
@@ -391,8 +400,7 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
           </button>
         </form>
 
-        <PackageManager csrfToken={csrfToken} packages={packages} r2Configured={r2Configured} onRefresh={onRefresh} />
-      </div>
+      </div>}
     </div>
   );
 };

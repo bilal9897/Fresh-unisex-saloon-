@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { ListPagination } from './ListPagination';
 import { Trash2, MessageCircle } from 'lucide-react';
 import { BookingRecord, BookingStatus } from '@/lib/types';
 
@@ -19,8 +20,10 @@ export const BookingsManager: React.FC<BookingsManagerProps> = ({
 }) => {
   const [filterStatus, setFilterStatus] = useState<'all' | BookingStatus>('all');
 
-  const visible =
-    filterStatus === 'all' ? bookings : bookings.filter((b) => b.status === filterStatus);
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const visible = bookings.filter(b => (filterStatus === 'all' || b.status === filterStatus) && (b.customerName + ' ' + b.customerPhone + ' ' + b.serviceName).toLowerCase().includes(query.toLowerCase().trim()));
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(visible.length / 8) - 1));
 
   const updateStatus = async (id: string, status: BookingStatus) => {
     await fetch('/api/admin/bookings', {
@@ -47,8 +50,8 @@ export const BookingsManager: React.FC<BookingsManagerProps> = ({
           <button
             key={st}
             type="button"
-            onClick={() => setFilterStatus(st)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-mono uppercase cursor-pointer ${
+            onClick={() => { setFilterStatus(st); setPage(0); }}
+            className={`px-3 py-2 min-h-11 rounded-full text-xs capitalize cursor-pointer ${
               filterStatus === st ? 'bg-white text-black font-bold' : 'bg-white/5 text-neutral-300 border border-white/10'
             }`}
           >
@@ -58,12 +61,13 @@ export const BookingsManager: React.FC<BookingsManagerProps> = ({
       </div>
 
       <div className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
+        <input type="search" aria-label="Search bookings" placeholder="Search name, phone or service" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} className="w-full rounded-xl bg-black/40 border border-white/10 p-3 text-white text-sm" />
         <h2 className="font-archivo text-base text-white">Appointments ({visible.length})</h2>
         {visible.length === 0 ? (
           <p className="text-xs text-muted-foreground">No bookings in this view.</p>
         ) : (
           <div className="divide-y divide-white/5">
-            {visible.map((b) => {
+            {visible.slice(currentPage*8,currentPage*8+8).map((b) => {
               const waMsg = encodeURIComponent(
                 `Hello ${b.customerName}, your appointment for ${b.serviceName} on ${b.preferredDate} at ${b.preferredTime} with Fresh Salon is ${b.status}.`
               );
@@ -115,6 +119,7 @@ export const BookingsManager: React.FC<BookingsManagerProps> = ({
             })}
           </div>
         )}
+        <ListPagination page={currentPage} count={visible.length} pageSize={8} onChange={setPage} />
       </div>
     </div>
   );

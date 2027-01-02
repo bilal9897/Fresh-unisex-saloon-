@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { analyticsWindow, makeActivityDays, type AnalyticsPeriod } from './admin-analytics';
 import { revalidatePath } from 'next/cache';
 import { getDb } from './env';
 import {
@@ -367,13 +368,11 @@ export async function bumpContentVersionAndRevalidate(db: D1Database): Promise<v
   }
 }
 
-export async function getAdminOverviewMetrics(db: D1Database) {
+export async function getAdminOverviewMetrics(db: D1Database, days: AnalyticsPeriod = 28) {
+  const window = analyticsWindow(days);
   const [
-    visitorsRow,
-    whatsappRow,
-    callRow,
-    directionsRow,
-    offerClickRow,
+    activityRows,
+    dailyBookingsRows,
     bookingsTotalRow,
     pendingBookingsRow,
     servicesCountRow,
@@ -381,11 +380,11 @@ export async function getAdminOverviewMetrics(db: D1Database) {
     recentAuditRes,
     gbpRow,
   ] = await Promise.all([
-    db.prepare(`SELECT COUNT(*) AS c FROM analytics_events WHERE event_name = 'page_view'`).first<{ c: number }>(),
-    db.prepare(`SELECT COUNT(*) AS c FROM analytics_events WHERE event_name = 'whatsapp_click'`).first<{ c: number }>(),
-    db.prepare(`SELECT COUNT(*) AS c FROM analytics_events WHERE event_name = 'call_click'`).first<{ c: number }>(),
-    db.prepare(`SELECT COUNT(*) AS c FROM analytics_events WHERE event_name = 'directions_click'`).first<{ c: number }>(),
-    db.prepare(`SELECT COUNT(*) AS c FROM analytics_events WHERE event_name = 'offer_click'`).first<{ c: number }>(),
+    db.prepare(`SELECT date(created_at, '+330 minutes') AS day, event_name, COUNT(*) AS count FROM analytics_events
+      WHERE event_name IN ('page_view','whatsapp_click','call_click','directions_click','offer_click') AND created_at >= ? AND created_at < ?
+      GROUP BY day, event_name`).bind(window.start, window.end).all<{ day: string; event_name: string; count: number }>(),
+    db.prepare(`SELECT date(created_at, '+330 minutes') AS day, COUNT(*) AS count FROM bookings
+      WHERE created_at >= ? AND created_at < ? GROUP BY day`).bind(window.start, window.end).all<{ day: string; count: number }>(),
     db.prepare(`SELECT COUNT(*) AS c FROM bookings`).first<{ c: number }>(),
     db.prepare(`SELECT COUNT(*) AS c FROM bookings WHERE status = 'pending'`).first<{ c: number }>(),
     db.prepare(`SELECT COUNT(*) AS c FROM services WHERE is_published = 1`).first<{ c: number }>(),
@@ -424,12 +423,17 @@ export async function getAdminOverviewMetrics(db: D1Database) {
       }
     : null;
 
+  const activity = makeActivityDays(window.dates, activityRows.results ?? [], dailyBookingsRows.results ?? []);
+  const sum = (key: 'pageViews' | 'whatsapp' | 'calls' | 'directions' | 'offers' | 'bookings') => activity.reduce((acc, day) => acc + day[key], 0);
   return {
-    visitors: Number(visitorsRow?.c ?? 0),
-    whatsappClicks: Number(whatsappRow?.c ?? 0),
-    callClicks: Number(callRow?.c ?? 0),
-    directionsClicks: Number(directionsRow?.c ?? 0),
-    offerClicks: Number(offerClickRow?.c ?? 0),
+    activity,
+    periodDays: days,
+    periodBookings: sum('bookings'),
+    visitors: sum('pageViews'),
+    whatsappClicks: sum('whatsapp'),
+    callClicks: sum('calls'),
+    directionsClicks: sum('directions'),
+    offerClicks: sum('offers'),
     totalBookings: Number(bookingsTotalRow?.c ?? 0),
     pendingBookings: Number(pendingBookingsRow?.c ?? 0),
     totalServices: Number(servicesCountRow?.c ?? 0),

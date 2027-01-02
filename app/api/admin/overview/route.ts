@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { analyticsPeriod } from '@/lib/admin-analytics';
 import { requireAdminApi } from '@/lib/auth';
 import { getMediaBucket } from '@/lib/env';
 import {
@@ -17,10 +18,10 @@ export async function GET(request: Request) {
 
   const { db, session } = auth;
   const url = new URL(request.url);
-  const days = Number(url.searchParams.get('days') || '28');
+  const days = analyticsPeriod(url.searchParams.get('days') || '28');
 
   const [overview, cms, bookings, users, redirects, gbpLogs, ga4, gsc, gbp, mediaBucket] = await Promise.all([
-    getAdminOverviewMetrics(db),
+    getAdminOverviewMetrics(db, days),
     getAllAdminCmsData(db),
     getAllAdminBookings(db),
     session.role === 'admin' ? getAllAdminUsers(db) : Promise.resolve([]),
