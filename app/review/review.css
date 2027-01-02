@@ -1,0 +1,39 @@
+.freshReview {
+  --sage:#c6d69b;
+  --line:#566252;
+  min-height:100svh;
+  padding:0 12px max(10px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at top,#2b3929,#101710 68%);
+  color:#f5f6ef;
+  font:500 14px/1.4 var(--font-manrope,Arial),sans-serif;
+}
+.freshReview :is(header,section,article){max-width:500px;margin:auto}
+.freshReview header,.freshReview .actions,.freshReview .extra{display:flex;align-items:center;gap:8px}
+.freshReview header{height:clamp(54px,8svh,72px)}
+.freshReview header img{width:92px;height:44px;object-fit:contain;margin-right:auto}
+.freshReview section{padding:clamp(12px,3svh,30px) 14px;background:linear-gradient(90deg,#121b12 12%,#121b12cc 52%,transparent),url('/images/hero/hero-mobile.webp') center 46%/cover;border-radius:20px 20px 0 0}
+.freshReview h1{font-size:clamp(19px,5.6vw,26px);font-weight:800;letter-spacing:-.04em}
+.freshReview p,.freshReview small{color:#ced5c8}
+.freshReview article,.freshReview dialog{padding:clamp(12px,2svh,21px);border:1px solid var(--line);background:#202920;color:inherit;border-radius:22px}
+.freshReview h2{font-size:16px;font-weight:750;margin-bottom:7px}
+.freshReview article h2:not(:first-child){margin-top:clamp(10px,2svh,22px)}
+.freshReview :is(button,a){display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:14px;padding:4px;font-weight:700;font-size:clamp(12px,3.4vw,15px);color:inherit;cursor:pointer;text-decoration:none}
+.freshReview header :is(a,button){border:none;padding:8px}
+.freshReview :is(.choices,.stars,.modes,.catalog){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.freshReview .choices{grid-template-columns:1fr .9fr 1.2fr .8fr}
+.freshReview .choices button{padding:2px;min-height:52px}
+.freshReview .extra{flex-wrap:wrap;margin-top:6px}
+.freshReview button[aria-pressed=true],.freshReview .actions a,.freshReview dialog>button{background:var(--sage);color:#172014}
+.freshReview .stars{grid-template-columns:repeat(5,1fr)}
+.freshReview .stars button{font:38px/1 Arial;color:var(--sage);background:none;border:0}
+.freshReview textarea{display:block;margin:10px 0;width:100%;height:clamp(84px,14svh,155px);resize:vertical;font-size:16px;padding:10px;background:#313b31;border:1px solid var(--line);border-radius:14px;color:white}
+.freshReview textarea::placeholder{color:#c6cdc4}
+.freshReview .actions a{flex:1;font-size:16px;min-height:48px}
+.freshReview .actions button{padding-inline:15px}
+.freshReview small{display:block;text-align:center;margin-top:7px}
+.freshReview dialog{width:min(92vw,460px);margin:auto}
+.freshReview dialog::backdrop{background:#070c09bc}
+.freshReview dialog>button{width:100%;margin-top:14px}
+.freshReview .catalog{max-height:56svh;overflow:auto}
+.freshReview :focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-height:680px){.freshReview section{padding:6px 12px}.freshReview section p{display:none}.freshReview article{padding:10px}.freshReview article h2:not(:first-child){margin-top:6px}.freshReview textarea{height:74px}}
