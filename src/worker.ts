@@ -90,7 +90,7 @@ const worker = {
       ? ((caches as unknown as { default?: Cache }).default ?? null)
       : null;
     const cacheKeyUrl = canEdgeCache
-      ? new URL(`${url.origin}/__edge_cache${url.pathname}${url.search}`)
+      ? new URL(`${url.origin}/__edge_cache/signature-chair-v1${url.pathname}${url.search}`)
       : null;
     const cacheReq = cacheKeyUrl ? new Request(cacheKeyUrl.toString(), { method: 'GET' }) : null;
 
