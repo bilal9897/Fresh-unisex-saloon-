@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, MapPin, ArrowRight } from 'lucide-react';
+import { Menu, X, MapPin, ArrowRight, Phone } from 'lucide-react';
 import { SiteSettings } from '@/lib/types';
 import { trackEvent } from '@/lib/analytics';
 
@@ -10,9 +10,10 @@ interface HeaderProps {
   settings: SiteSettings;
   onOpenBooking: () => void;
   isHidden?: boolean;
+  variant?: "default" | "signature";
 }
 
-export const Header: React.FC<HeaderProps> = ({ settings, onOpenBooking, isHidden = false }) => {
+export const Header: React.FC<HeaderProps> = ({ settings, onOpenBooking, isHidden = false, variant = "default" }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -30,8 +31,51 @@ export const Header: React.FC<HeaderProps> = ({ settings, onOpenBooking, isHidde
     };
   }, [mobileMenuOpen]);
 
+  const phoneHref = `tel:${settings.phone.replace(/[^\d+]/g, '')}`;
+  const logoSrc = settings.logoUrl && settings.logoUrl !== '/images/brand/fresh-logo.webp'
+    ? settings.logoUrl
+    : '/images/brand/fresh-logo-sm.webp';
+
   return (
     <>
+      {variant === 'signature' ? (
+        <header
+          className={`signature-header ${isHidden ? 'signature-header--hidden' : ''}`}
+          inert={isHidden}
+        >
+          <div className="signature-header__capsule">
+            <Link href="/" className="signature-header__brand" aria-label={`${settings.brandName} home`}>
+              <img src={logoSrc} alt={`${settings.brandName} logo`} width={160} height={72} />
+            </Link>
+            <span className="signature-header__divider" aria-hidden="true" />
+            <nav className="signature-header__nav" aria-label="Primary">
+              <Link href="/" aria-current="page">Home</Link>
+              <Link href="/services">Services</Link>
+              <Link href="/gallery">Gallery</Link>
+              <Link href="/contact">Contact</Link>
+            </nav>
+            <a
+              href={phoneHref}
+              aria-label={`Call ${settings.brandName}`}
+              title={`Call ${settings.phone}`}
+              className="signature-header__icon"
+              onClick={() => trackEvent('call_click', { source: 'header_signature', phone_type: 'mobile' })}
+            >
+              <Phone aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              className="signature-header__icon"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="fresh-navigation-menu"
+            >
+              {mobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            </button>
+          </div>
+        </header>
+      ) : (
       <header
         className={`fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 sm:px-6 pointer-events-none transition-all duration-300 ${
           isHidden ? 'opacity-0 -translate-y-8 pointer-events-none' : 'opacity-100 translate-y-0'
@@ -127,9 +171,10 @@ export const Header: React.FC<HeaderProps> = ({ settings, onOpenBooking, isHidde
           </div>
         </div>
       </header>
+      )}
 
       {mobileMenuOpen && (
-        <div className="fixed inset-x-4 top-16 sm:top-20 z-50 mx-auto max-w-md !rounded-3xl bg-[#141416]/95 backdrop-blur-2xl border border-white/15 p-5 sm:p-7 space-y-5 animate-in fade-in zoom-in-95 duration-300 shadow-2xl">
+        <div id="fresh-navigation-menu" className="fixed inset-x-4 top-16 sm:top-20 z-50 mx-auto max-w-md !rounded-3xl bg-[#141416]/95 backdrop-blur-2xl border border-white/15 p-5 sm:p-7 space-y-5 animate-in fade-in zoom-in-95 duration-300 shadow-2xl">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2">
               <img
@@ -152,6 +197,12 @@ export const Header: React.FC<HeaderProps> = ({ settings, onOpenBooking, isHidde
           </div>
 
           <div className="flex flex-col space-y-2 font-mono text-xs">
+            {variant === 'signature' && (
+              <Link href="/" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-xl hover:bg-white/10 transition-colors flex items-center justify-between">
+                <span>HOME</span>
+                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+              </Link>
+            )}
             <Link href="/#about" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-xl hover:bg-white/10 transition-colors flex items-center justify-between">
               <span>ABOUT {settings.brandName.toUpperCase()}</span>
               <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
