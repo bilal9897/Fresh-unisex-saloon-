@@ -673,38 +673,15 @@ body {
   pointer-events: auto;
 }
 .signature-header--hidden .signature-header__capsule { pointer-events: none; }
-.signature-header__brand { display: flex; align-items: center; flex: 0 0 auto; }
+.signature-header__brand { display: flex; align-items: center; flex: 0 0 auto; margin-right: auto; }
 .signature-header__brand img { display: block; width: clamp(60px, 18vw, 88px); height: auto; object-fit: contain; }
-.signature-header__divider { width: 1px; height: 17px; flex: 0 0 1px; background: rgba(255,255,255,.65); }
-.signature-header__nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: 1 1 auto;
-  gap: clamp(4px, 1.8vw, 15px);
-  color: white;
-  min-width: 0;
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: clamp(9px, 2.65vw, 14px);
-  font-weight: 400;
-}
-.signature-header__nav a { position: relative; white-space: nowrap; color: inherit; text-decoration: none; padding: 10px 0; }
-.signature-header__nav a[aria-current="page"]::after {
-  content: '';
-  position: absolute;
-  bottom: 3px;
-  height: 1px;
-  left: 10%;
-  right: 10%;
-  background: white;
-}
 .signature-header__icon {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 29px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   color: white;
   background: transparent;
   border: 0;
@@ -713,13 +690,6 @@ body {
 }
 .signature-header__icon svg { width: 17px; height: 17px; stroke-width: 1.5; }
 .signature-header__icon:hover { background: rgba(255,255,255,.08); }
-/* On truly narrow viewports, all links remain available through the menu. */
-@media (max-width: 359px) {
-  .signature-header__nav { display: none; }
-  .signature-header__divider { display: none; }
-  .signature-header__brand { margin-right: auto; }
-  .signature-header__icon { width: 42px; height: 42px; }
-}
 @media (min-width: 768px) {
   .signature-hero { padding: 120px 7vw max(7vh, 38px); }
   .signature-hero__picture img { object-position: center center; }
@@ -732,7 +702,6 @@ body {
   .signature-header { inset-inline: 28px; }
   .signature-header__capsule { min-height: 61px; padding-inline: 25px; gap: 22px; }
   .signature-header__brand img { width: 106px; }
-  .signature-header__nav { justify-content: center; gap: clamp(18px, 4vw, 62px); }
   .signature-header__icon { width: 44px; height: 44px; }
   .signature-header__icon svg { width: 22px; height: 22px; }
 }

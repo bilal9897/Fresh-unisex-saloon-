@@ -47,13 +47,6 @@ export const Header: React.FC<HeaderProps> = ({ settings, onOpenBooking, isHidde
             <Link href="/" className="signature-header__brand" aria-label={`${settings.brandName} home`}>
               <img src={logoSrc} alt={`${settings.brandName} logo`} width={160} height={72} />
             </Link>
-            <span className="signature-header__divider" aria-hidden="true" />
-            <nav className="signature-header__nav" aria-label="Primary">
-              <Link href="/" aria-current="page">Home</Link>
-              <Link href="/services">Services</Link>
-              <Link href="/gallery">Gallery</Link>
-              <Link href="/contact">Contact</Link>
-            </nav>
             <a
               href={phoneHref}
               aria-label={`Call ${settings.brandName}`}
