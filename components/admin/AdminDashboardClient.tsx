@@ -394,7 +394,7 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
               <div className="pt-4 space-y-2">{data.overview.recentActivity.length === 0 ? <p className="text-xs text-neutral-400">No recent changes.</p> : data.overview.recentActivity.map(log => <div key={log.id} className="border-t border-white/10 pt-2 flex flex-wrap justify-between gap-1 text-xs"><span>{log.action} · {log.entityType}</span><span className="text-neutral-400">{new Date(log.createdAt).toLocaleString('en-IN')}</span><span className="w-full text-neutral-500 break-all">{log.actorEmail}</span></div>)}</div>
             </details>
           </div>}
-          {data && activeTab !== 'overview' && activeTab !== 'analytics' && <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{activeLabel}</h1>}
+          {data && activeTab !== 'overview' && activeTab !== 'analytics' && activeTab !== 'services' && <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{activeLabel}</h1>}
 
           {data && activeTab === 'packages' && <PackageManager csrfToken={initialUser.csrfToken} packages={data.cms.packages} r2Configured={Boolean(data.overview.r2Configured)} onRefresh={loadDashboard}/>}
         {data && activeTab === 'services' && (

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ListPagination } from './ListPagination';
-import { ArrowUp, ArrowDown, Plus, Trash2, Eye, EyeOff, Upload, Save } from 'lucide-react';
+import { ArrowUp, ArrowDown, Plus, Trash2, Eye, EyeOff, Upload, Save, MoreHorizontal, Pencil, X } from 'lucide-react';
 import { ServiceCategoryRecord, ServiceRecord } from '@/lib/types';
 import { optimizeImageForUpload } from '@/lib/client-image-optimize';
 
@@ -22,6 +22,11 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
   onRefresh,
 }) => {
   const [statusMsg, setStatusMsg] = useState('');
+  const actionsDialog = useRef<HTMLDialogElement>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [actionBusy, setActionBusy] = useState(false);
+  const selectedService = services.find(s => s.id === selectedId);
+  const selectedIndex = services.findIndex(s => s.id === selectedId);
   const [previewService, setPreviewService] = useState<ServiceRecord | null>(null);
 
   const [view, setView] = useState<'list' | 'form' | 'category'>('list');
@@ -159,6 +164,30 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
     if (!window.confirm(`Delete service "${name}"? This immediately removes it from the public site.`)) return;
     await apiCall(`/api/admin/services?id=${encodeURIComponent(id)}&kind=service`, 'DELETE');
     await onRefresh();
+  };
+
+  const editService = (svc: ServiceRecord) => {
+    setEditingSvcId(svc.id); setView('form'); setPreviewService(null);
+    setSvcCatId(svc.categoryId); setSvcName(svc.name); setSvcDesc(svc.description);
+    setSvcPrice(String(svc.priceInr));
+    setSvcOrigPrice(svc.originalPriceInr != null ? String(svc.originalPriceInr) : '');
+    setSvcDuration(svc.durationMinutes != null ? String(svc.durationMinutes) : '');
+    setSvcImage(svc.imageUrl); setSvcPublished(svc.isPublished); setSvcPopular(svc.isPopular);
+    window.scrollTo({top: 0, behavior: 'instant'});
+  };
+
+  const openActions = (svc: ServiceRecord) => {
+    setSelectedId(svc.id);
+    actionsDialog.current?.showModal();
+  };
+
+  const runCardAction = async (action: () => Promise<void>) => {
+    if (actionBusy) return;
+    setActionBusy(true);
+    setStatusMsg('');
+    try { await action(); actionsDialog.current?.close(); }
+    catch (err) { actionsDialog.current?.close(); setStatusMsg(err instanceof Error ? err.message : 'Unable to update service. Try again.'); }
+    finally { setActionBusy(false); }
   };
 
   return (
@@ -329,63 +358,54 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
         </div>
       )}
 
-      {/* Existing Services List */}
-      {view === 'list' && <div className="rounded-2xl border border-white/10 bg-[#141417] p-3 sm:p-5 space-y-3">
-        <h3 className="font-archivo text-base text-white">Services ({filtered.length})</h3>
-        <input type="search" aria-label="Search services" placeholder="Search name or category" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} className="w-full rounded-xl bg-black/40 border border-white/10 p-3 text-white text-sm" />
+      {/* Two-column mobile service cards */}
+      {view === 'list' && <section className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-white">Services</h2>
+          <span className="text-xs text-neutral-400">{filtered.length} {filtered.length === 1 ? 'service' : 'services'}</span>
+        </div>
+        <input type="search" aria-label="Search services" placeholder="Search name or category" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} className="w-full rounded-xl bg-[#141417] border border-white/10 p-3 text-white text-sm" />
         {!filtered.length && <p className="text-sm text-neutral-400">No matching services.</p>}
-        <div className="divide-y divide-white/5">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
           {filtered.slice(currentPage*8, currentPage*8+8).map((svc) => (
-            <div key={svc.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-sans text-sm font-semibold text-white">{svc.name}</span>
-                  <span className="font-mono text-xs text-bronze font-bold">{svc.priceDisplay}</span>
-                  {!svc.isPublished && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-950/40 border border-amber-500/30 text-[10px] font-mono text-amber-300">
-                      Draft
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground truncate">{svc.description}</p>
+            <article key={svc.id} className="min-w-0 rounded-2xl border border-white/10 bg-[#151518] p-3 flex flex-col gap-2.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${svc.isPublished ? 'bg-emerald-400' : 'bg-amber-400'}`}/>
+                <span className={`text-[11px] leading-tight ${svc.isPublished ? 'text-emerald-300' : 'text-amber-300'}`}>{svc.isPublished ? 'Published' : 'Hidden'}</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <button type="button" onClick={() => void handleMoveService(services.findIndex(s => s.id === svc.id), -1)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10" title="Move Up">
-                  <ArrowUp className="h-3.5 w-3.5" />
+              <div className="min-w-0 space-y-1">
+                <h3 className="text-[14px] leading-snug font-semibold text-white break-words [overflow-wrap:anywhere]">{svc.name}</h3>
+                <p className="text-lg sm:text-xl font-semibold tracking-tight leading-tight text-white tabular-nums break-words">{svc.priceDisplay}</p>
+                {svc.description && <p className="text-xs leading-relaxed text-neutral-400 line-clamp-2 break-words [overflow-wrap:anywhere]">{svc.description}</p>}
+              </div>
+              <div className="mt-auto flex items-stretch gap-2 pt-1">
+                <button type="button" onClick={() => editService(svc)} aria-label={`Edit ${svc.name}`} className="min-w-0 flex-1 min-h-11 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+                  <Pencil className="w-3.5 h-3.5 shrink-0"/> Edit
                 </button>
-                <button type="button" onClick={() => void handleMoveService(services.findIndex(s => s.id === svc.id), 1)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10" title="Move Down">
-                  <ArrowDown className="h-3.5 w-3.5" />
-                </button>
-                <button type="button" onClick={() => void handleToggleServicePublish(svc)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10" title="Toggle Publish">
-                  {svc.isPublished ? <Eye className="h-3.5 w-3.5 text-emerald-400" /> : <EyeOff className="h-3.5 w-3.5 text-amber-400" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingSvcId(svc.id); setView('form'); setPreviewService(null);
-                    setSvcCatId(svc.categoryId);
-                    setSvcName(svc.name);
-                    setSvcDesc(svc.description);
-                    setSvcPrice(String(svc.priceInr));
-                    setSvcOrigPrice(svc.originalPriceInr != null ? String(svc.originalPriceInr) : '');
-                    setSvcDuration(svc.durationMinutes != null ? String(svc.durationMinutes) : '');
-                    setSvcImage(svc.imageUrl);
-                    setSvcPublished(svc.isPublished);
-                    setSvcPopular(svc.isPopular);
-                  }}
-                  className="min-h-10 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-mono text-white"
-                >
-                  Edit
-                </button>
-                <button type="button" onClick={() => void handleDeleteService(svc.id, svc.name)} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg bg-red-950/30 hover:bg-red-900/50 text-red-300" title="Delete">
-                  <Trash2 className="h-3.5 w-3.5" />
+                <button type="button" onClick={() => openActions(svc)} disabled={actionBusy} aria-label={`More actions for ${svc.name}`} className="size-11 shrink-0 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-white grid place-items-center">
+                  <MoreHorizontal className="w-5 h-5"/>
                 </button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
         <ListPagination page={currentPage} count={filtered.length} pageSize={8} onChange={setPage} />
-      </div>}
+      </section>}
+
+      <dialog ref={actionsDialog} aria-labelledby="service-actions-title" onClose={() => setSelectedId(null)} onClick={e => { if (e.target === e.currentTarget && !actionBusy) actionsDialog.current?.close(); }} className="m-0 mx-auto mt-auto mb-[max(16px,env(safe-area-inset-bottom))] w-[calc(100%_-_24px)] max-w-sm rounded-3xl border border-white/15 bg-[#1b1b1e] text-white p-4 shadow-2xl backdrop:bg-black/70">
+        {selectedService && <div className="space-y-3">
+          <div className="flex justify-between items-start gap-3">
+            <div className="min-w-0"><h3 id="service-actions-title" className="font-semibold text-base break-words">{selectedService.name}</h3><p className="text-xs text-neutral-400 mt-1">{selectedService.priceDisplay} · Service actions</p></div>
+            <button type="button" aria-label="Close service actions" disabled={actionBusy} onClick={() => actionsDialog.current?.close()} className="size-11 shrink-0 grid place-items-center rounded-xl bg-white/5"><X className="size-4"/></button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" disabled={actionBusy || selectedIndex <= 0} onClick={() => void runCardAction(() => handleMoveService(selectedIndex,-1))} className="min-h-12 rounded-xl bg-white/5 disabled:opacity-40 flex items-center justify-center gap-2 text-sm"><ArrowUp className="size-4"/> Move up</button>
+            <button type="button" disabled={actionBusy || selectedIndex >= services.length-1} onClick={() => void runCardAction(() => handleMoveService(selectedIndex,1))} className="min-h-12 rounded-xl bg-white/5 disabled:opacity-40 flex items-center justify-center gap-2 text-sm"><ArrowDown className="size-4"/> Move down</button>
+          </div>
+          <button type="button" disabled={actionBusy} onClick={() => void runCardAction(() => handleToggleServicePublish(selectedService))} className="min-h-12 w-full rounded-xl bg-white/5 flex items-center gap-3 px-3 text-sm">{selectedService.isPublished ? <EyeOff className="size-4"/> : <Eye className="size-4"/>}{selectedService.isPublished ? 'Hide from website' : 'Publish on website'}</button>
+          <button type="button" disabled={actionBusy} onClick={() => void runCardAction(() => handleDeleteService(selectedService.id,selectedService.name))} className="min-h-12 w-full rounded-xl bg-red-500/10 text-red-300 flex items-center gap-3 px-3 text-sm"><Trash2 className="size-4"/> Delete service</button>
+        </div>}
+      </dialog>
 
       {/* Add Category */}
       {view === 'category' && <div className="grid grid-cols-1 gap-5">
