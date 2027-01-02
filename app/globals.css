@@ -529,3 +529,183 @@ body {
     radial-gradient(ellipse 55% 30% at 50% 48%, rgba(255, 255, 255, 0.03) 0%, transparent 70%),
     linear-gradient(180deg, var(--sec-top) 0%, var(--sec-deep) 28%, var(--sec-deep) 100%);
 }
+
+/* Fresh Signature Chair — scoped homepage design */
+.signature-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: #090909;
+  color: #fff;
+  padding: 80px clamp(18px, 5vw, 28px) max(24px, env(safe-area-inset-bottom));
+}
+.signature-hero__picture,
+.signature-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.signature-hero__picture img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+}
+.signature-hero__scrim {
+  background: linear-gradient(to bottom, transparent 59%, rgba(6,6,6,.08) 68%, rgba(6,6,6,.28) 82%, rgba(6,6,6,.62) 100%);
+}
+.signature-hero__content {
+  width: 100%;
+  position: relative;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+.signature-hero__title {
+  margin: 0;
+  color: #fff;
+  font-weight: 300;
+  font-size: clamp(30px, 8.2vw, 46px);
+  line-height: 1.07;
+  letter-spacing: -0.045em;
+}
+.signature-hero__line { display: block; }
+.signature-hero__description {
+  margin-top: 12px;
+  color: #dedede;
+  font-size: clamp(13px, 3.4vw, 16px);
+  font-weight: 300;
+  line-height: 1.35;
+  max-width: 34ch;
+}
+.signature-hero__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: clamp(17px, 5.6vw, 28px);
+}
+.signature-hero__button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  height: clamp(44px, 10vw, 50px);
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(225,225,225,.54);
+  color: white;
+  font: 400 clamp(11px, 3.25vw, 15px)/1.1 var(--font-sans), system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .2s, transform .2s;
+}
+.signature-hero__button--booking {
+  isolation: isolate;
+  overflow: hidden;
+  background: #080808;
+  border-color: #858585;
+}
+.signature-hero__button--booking::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: conic-gradient(from var(--signature-shine-angle), #666 0%, #8e8e8e 25%, #fafafa 29%, #fff 31%, #777 35%, #666 75%, #fff 79%, #aaa 83%, #666 88%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: signature-steel-shine 4.2s linear infinite;
+  pointer-events: none;
+}
+@property --signature-shine-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes signature-steel-shine { to { --signature-shine-angle: 360deg; } }
+.signature-hero__button--services {
+  background: rgba(115,115,115,.24);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+.signature-hero__button:active { transform: scale(.98); }
+.signature-hero__button:hover { background-color: #2a2a2a; }
+.signature-hero__button:focus-visible,
+.signature-header a:focus-visible,
+.signature-header button:focus-visible {
+  outline: 2px solid white; outline-offset: 3px;
+}
+.signature-header {
+  position: fixed;
+  inset: max(16px, env(safe-area-inset-top)) 15px auto;
+  display: flex;
+  justify-content: center;
+  z-index: 50;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s;
+}
+.signature-header--hidden { opacity: 0; transform: translateY(-17px); }
+.signature-header__capsule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(3px, 1.3vw, 12px);
+  width: 100%;
+  max-width: 980px;
+  min-height: 49px;
+  padding: 5px clamp(8px, 3vw, 18px);
+  border: 1px solid rgba(210,210,210,.54);
+  border-radius: 999px;
+  background: linear-gradient(130deg, rgba(85,85,85,.48), rgba(16,16,16,.66));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 22px rgba(0,0,0,.14);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  pointer-events: auto;
+}
+.signature-header--hidden .signature-header__capsule { pointer-events: none; }
+.signature-header__brand { display: flex; align-items: center; flex: 0 0 auto; margin-right: auto; }
+.signature-header__brand img { display: block; width: clamp(60px, 18vw, 88px); height: auto; object-fit: contain; }
+.signature-header__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: white;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.signature-header__icon svg { width: 17px; height: 17px; stroke-width: 1.5; }
+.signature-header__icon:hover { background: rgba(255,255,255,.08); }
+@media (min-width: 768px) {
+  .signature-hero { padding: 120px 7vw max(7vh, 38px); }
+  .signature-hero__picture img { object-position: center center; }
+  .signature-hero__scrim { background: linear-gradient(90deg, rgba(0,0,0,.76) 0%, rgba(0,0,0,.28) 43%, transparent 68%), linear-gradient(0deg, rgba(0,0,0,.42), transparent 38%); }
+  .signature-hero__content { max-width: 510px; }
+  .signature-hero__title { font-size: clamp(48px, 5.8vw, 86px); }
+  .signature-hero__description { font-size: 18px; max-width: 39ch; }
+  .signature-hero__actions { gap: 12px; max-width: 440px; margin-top: 30px; }
+  .signature-hero__button { height: 54px; font-size: 15px; }
+  .signature-header { inset-inline: 28px; }
+  .signature-header__capsule { min-height: 61px; padding-inline: 25px; gap: 22px; }
+  .signature-header__brand img { width: 106px; }
+  .signature-header__icon { width: 44px; height: 44px; }
+  .signature-header__icon svg { width: 22px; height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signature-hero__button--booking::before { animation: none; }
+  .signature-hero__button, .signature-header { transition: none; }
+}

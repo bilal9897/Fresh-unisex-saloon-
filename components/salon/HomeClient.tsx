@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import { Header } from './Header';
 import { HeroSection } from './HeroSection';
 import { OffersBanner } from './OffersBanner';
-import { FloatingBottomBar } from './FloatingBottomBar';
 import { GoogleReviewButton } from './GoogleReviewButton';
 import {
   GalleryRecord,
@@ -69,7 +68,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   return (
     <main id="top" className="relative min-h-screen bg-background text-foreground">
       {auraSlot}
-      <Header settings={settings} onOpenBooking={() => openBooking()} isHidden={isAnyModalOpen} />
+      <Header settings={settings} onOpenBooking={() => openBooking()} isHidden={isAnyModalOpen} variant="signature" />
 
       <HeroSection
         settings={settings}
@@ -117,12 +116,6 @@ export const HomeClient: React.FC<HomeClientProps> = ({
           onOpenBooking={() => openBooking()}
         />
       </div>
-
-      <FloatingBottomBar
-        settings={settings}
-        onOpenBooking={() => openBooking()}
-        isVisible={isInHero && !isAnyModalOpen}
-      />
 
       <GoogleReviewButton
         isVisible={!isInHero && !isAnyModalOpen}
