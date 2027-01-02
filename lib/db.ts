@@ -145,7 +145,7 @@ function mapPackage(row: Record<string, unknown>): PackageRecord {
     savingsText: String(row.savings_text ?? ''),
     durationMinutes: row.duration_minutes != null ? Number(row.duration_minutes) : null,
     includes: safeJson<string[]>(String(row.includes_json ?? '[]'), []),
-    imageUrl: String(row.image_url ?? '/images/gallery/new-gallery-2.webp'),
+    imageUrl: String(row.image_url ?? ''),
     isPublished: Number(row.is_published ?? 1) === 1,
     sortOrder: Number(row.sort_order ?? 0),
   };

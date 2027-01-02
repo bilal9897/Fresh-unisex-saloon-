@@ -21,6 +21,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
   onRefresh,
 }) => {
   const [statusMsg, setStatusMsg] = useState('');
+  const [savingGallery, setSavingGallery] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Haircuts');
   const [description, setDescription] = useState('');
@@ -89,6 +90,14 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
 
   const handleSaveGalleryItem = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingGallery) return;
+    const url = mediaUrl.trim();
+    if (!/^(https:\/\/|\/(?!\/))/.test(url)) {
+      setStatusMsg('Enter a direct HTTPS image/video URL or a local /images/ path.');
+      return;
+    }
+    setSavingGallery(true);
+    try {
     const res = await fetch('/api/admin/gallery', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
@@ -99,8 +108,8 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
         description,
         altText: altText || title,
         mediaType,
-        mediaUrl,
-        posterUrl,
+        mediaUrl: url,
+        posterUrl: posterUrl.trim(),
         r2Key,
         mimeType,
         fileSize,
@@ -119,8 +128,15 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
     setMediaUrl('');
     setPosterUrl('');
     setR2Key('');
+    setMimeType('');
+    setFileSize(0);
     setStatusMsg('Gallery item published.');
     await onRefresh();
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : 'Unable to save gallery item. Try again.');
+    } finally {
+      setSavingGallery(false);
+    }
   };
 
   const handleSaveBeforeAfter = async (e: React.FormEvent) => {
@@ -208,8 +224,8 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
       {/* Upload Photo or Video */}
       <form onSubmit={handleSaveGalleryItem} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-archivo text-base text-white">Upload Photo or Video (R2)</h2>
-          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+          <h2 className="font-archivo text-base text-white">Add Gallery Photo or Video</h2>
+          {r2Configured && <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
             <span>Auto-optimize images as:</span>
             <select
               value={optimizeFormat}
@@ -219,7 +235,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
               <option value="image/webp">WebP</option>
               <option value="image/avif">AVIF</option>
             </select>
-          </div>
+          </div>}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -236,9 +252,16 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
           <input type="text" placeholder="Short description" value={description} onChange={(e) => setDescription(e.target.value)} className="rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
         </div>
 
+        <div className="space-y-2">
+          <label className="block text-xs font-semibold text-white" htmlFor="gallery-media-url">{mediaType === 'photo' ? 'Image URL' : 'Video URL'}</label>
+          <input id="gallery-media-url" type="text" inputMode="url" required maxLength={500} placeholder="https://example.com/photo.webp" value={mediaUrl} onChange={(e) => { setMediaUrl(e.target.value); setR2Key(''); setMimeType(''); setFileSize(0); }} className="w-full min-w-0 rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-3 text-sm text-white font-mono" />
+          <p className="text-xs text-neutral-400">Paste a direct, public HTTPS image link or existing local image path. No R2 upload required.</p>
+          {mediaType === 'photo' && /^(https:\/\/|\/(?!\/))/.test(mediaUrl.trim()) && (
+            <img key={mediaUrl} src={mediaUrl.trim()} alt="Gallery image preview" className="w-full max-w-xs aspect-[4/3] rounded-xl bg-[#0e0e11] object-cover" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-3">
-          <input type="text" required placeholder="Media URL (upload or paste path)" value={mediaUrl} onChange={(e) => setMediaUrl(e.target.value)} className="flex-1 min-w-[200px] rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white font-mono" />
-          <label
+          {r2Configured && <label
             className={`px-3.5 py-2 rounded-xl border border-white/15 text-xs font-mono inline-flex items-center gap-1.5 ${
               r2Configured
                 ? 'bg-white/5 hover:bg-white/10 text-white cursor-pointer'
@@ -265,10 +288,10 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
                 }
               }}
             />
-          </label>
-          <button type="submit" className="ios-btn-dark-pill !py-2 !px-4 text-xs font-bold hover:border-bronze">
+          </label>}
+          <button type="submit" disabled={savingGallery} className="ios-btn-dark-pill !py-2 !px-4 text-xs font-bold hover:border-bronze disabled:opacity-50">
             <Save className="h-3.5 w-3.5 text-bronze" />
-            <span>Publish Item</span>
+            <span>{savingGallery ? 'Publishing…' : 'Publish Item'}</span>
           </button>
         </div>
       </form>

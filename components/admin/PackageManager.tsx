@@ -158,9 +158,18 @@ export function PackageManager({ csrfToken, packages, r2Configured, onRefresh }:
           </div>
           <label className="block text-xs text-neutral-300 space-y-1">Duration (minutes, optional)<input className={field} type="number" min={1} max={600} step={1} value={form.duration} onChange={e => set('duration', e.target.value)} /></label>
           <label className="block text-xs text-neutral-300 space-y-1">Included services (one per line)<textarea className={field} rows={4} value={form.includes} onChange={e => set('includes', e.target.value)} /></label>
-          <label className="block text-xs text-neutral-300 space-y-1">Image URL (optional)<input className={field} maxLength={500} placeholder="/images/gallery/... or https://..." value={form.image} onChange={e => set('image', e.target.value)} /></label>
+          <div className="space-y-2">
+            <label className="block text-xs text-neutral-300 space-y-1">Card background image URL (optional)<input className={field} maxLength={500} placeholder="https://… or /images/…" value={form.image} onChange={e => set('image', e.target.value)} /></label>
+            <p className="text-xs text-neutral-400">Leave blank for a plain black card. When set, the image covers the entire card.</p>
+            {form.image && <button type="button" className={control} onClick={() => set('image', '')}>Remove image</button>}
+          </div>
           {r2Configured ? <label className="flex items-center gap-2 text-xs text-neutral-300"><Upload className="h-4 w-4" /><input type="file" accept="image/*" aria-label="Upload package image" onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file); e.target.value = ''; }} /></label> : <p className="text-xs text-neutral-400">Direct upload requires R2 storage. Existing image paths and HTTPS URLs are supported.</p>}
-          {form.image && /^(https:\/\/|\/(?!\/))/.test(form.image) && <img src={form.image} alt="Package preview" className="h-24 w-40 rounded-lg object-cover" />}
+          {form.image && /^(https:\/\/|\/(?!\/))/.test(form.image) && <div className="relative isolate overflow-hidden h-28 w-full rounded-lg bg-[#141417] border border-white/10 p-3 flex flex-col justify-end">
+            <img src={form.image} alt="" className="absolute inset-0 -z-10 w-full h-full object-cover" />
+            <div className="absolute inset-0 -z-10 bg-black/65" />
+            <p className="font-semibold text-white text-sm">{form.name || 'Package preview'}</p>
+            <p className="text-xs text-neutral-200">₹{form.price || '0'}</p>
+          </div>}
           <label className="flex items-center gap-2 text-sm text-white"><input type="checkbox" checked={form.published} onChange={e => set('published', e.target.checked)} /> Published on website</label>
           <button type="submit" className="ios-btn-dark-pill !py-2.5 !px-4 text-xs font-bold"><Save className="h-4 w-4 text-bronze" /> {editing ? 'Save changes' : 'Create package'}</button>
         </fieldset>

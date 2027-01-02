@@ -346,10 +346,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               {packages.map((pkg) => (
                 <div
                   key={pkg.id}
-                  className="shrink-0 w-[85vw] sm:w-[370px] md:w-[400px] snap-center rounded-2xl border border-white/15 bg-[#141417] p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-2xl hover:border-bronze transition-colors ios-hardware-card"
+                  className="relative isolate overflow-hidden shrink-0 w-[85vw] sm:w-[370px] md:w-[400px] snap-center rounded-2xl border border-white/15 bg-[#141417] p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-2xl hover:border-bronze transition-colors ios-hardware-card"
                 >
-                  <div className="space-y-3">
-                    {pkg.imageUrl && <img src={pkg.imageUrl} alt="" loading="lazy" className="w-full aspect-[16/9] rounded-xl object-cover" />}
+                  {pkg.imageUrl && (
+                    <div className="absolute inset-0 -z-10 pointer-events-none" aria-hidden="true">
+                      <img src={pkg.imageUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-center" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
+                      <div className="absolute inset-0 bg-black/65 bg-gradient-to-b from-black/25 via-transparent to-black/75" />
+                    </div>
+                  )}
+                  <div className="relative space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       {pkg.badge && <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 font-mono text-[10px] text-bronze uppercase">
                         {pkg.badge}
@@ -375,7 +380,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                       </div>
                     </div>
 
-                    <p className="font-sans text-xs text-muted-foreground">{pkg.description}</p>
+                    <p className={`font-sans text-xs ${pkg.imageUrl ? 'text-neutral-200' : 'text-muted-foreground'}`}>{pkg.description}</p>
                     {pkg.durationMinutes != null && <p className="font-mono text-xs text-neutral-400">{pkg.durationMinutes} min</p>}
 
                     <ul className="space-y-1.5 pt-2 border-t border-white/10">
