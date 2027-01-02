@@ -349,10 +349,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   className="shrink-0 w-[85vw] sm:w-[370px] md:w-[400px] snap-center rounded-2xl border border-white/15 bg-[#141417] p-5 sm:p-6 flex flex-col justify-between space-y-5 shadow-2xl hover:border-bronze transition-colors ios-hardware-card"
                 >
                   <div className="space-y-3">
+                    {pkg.imageUrl && <img src={pkg.imageUrl} alt="" loading="lazy" className="w-full aspect-[16/9] rounded-xl object-cover" />}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 font-mono text-[10px] text-bronze uppercase">
+                      {pkg.badge && <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/15 font-mono text-[10px] text-bronze uppercase">
                         {pkg.badge}
-                      </span>
+                      </span>}
                       {pkg.savingsText && (
                         <span className="font-mono text-[11px] font-bold text-emerald-400">
                           {pkg.savingsText}
@@ -366,7 +367,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                         <span className="font-doto text-2xl font-extrabold text-white">
                           ₹{pkg.priceInr.toLocaleString('en-IN')}
                         </span>
-                        {pkg.originalPriceInr != null && (
+                        {pkg.originalPriceInr != null && pkg.originalPriceInr > pkg.priceInr && (
                           <span className="block font-mono text-[11px] text-neutral-400 line-through">
                             ₹{pkg.originalPriceInr.toLocaleString('en-IN')}
                           </span>
@@ -375,6 +376,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                     </div>
 
                     <p className="font-sans text-xs text-muted-foreground">{pkg.description}</p>
+                    {pkg.durationMinutes != null && <p className="font-mono text-xs text-neutral-400">{pkg.durationMinutes} min</p>}
 
                     <ul className="space-y-1.5 pt-2 border-t border-white/10">
                       {pkg.includes.map((item, idx) => (

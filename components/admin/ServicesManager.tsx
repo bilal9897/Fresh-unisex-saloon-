@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { ArrowUp, ArrowDown, Plus, Trash2, Eye, EyeOff, Upload, Save } from 'lucide-react';
 import { PackageRecord, ServiceCategoryRecord, ServiceRecord } from '@/lib/types';
 import { optimizeImageForUpload } from '@/lib/client-image-optimize';
+import { PackageManager } from './PackageManager';
 
 interface ServicesManagerProps {
   csrfToken: string;
@@ -41,13 +42,6 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
   const [svcImage, setSvcImage] = useState('');
   const [svcPublished, setSvcPublished] = useState(true);
   const [svcPopular, setSvcPopular] = useState(false);
-
-  // Package form
-  const [pkgName, setPkgName] = useState('');
-  const [pkgDesc, setPkgDesc] = useState('');
-  const [pkgPrice, setPkgPrice] = useState('');
-  const [pkgOrigPrice, setPkgOrigPrice] = useState('');
-  const [pkgIncludes, setPkgIncludes] = useState('');
 
   const apiCall = async (url: string, method: string, body?: unknown) => {
     const res = await fetch(url, {
@@ -163,29 +157,6 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
     if (!window.confirm(`Delete service "${name}"? This immediately removes it from the public site.`)) return;
     await apiCall(`/api/admin/services?id=${encodeURIComponent(id)}&kind=service`, 'DELETE');
     await onRefresh();
-  };
-
-  const handleCreatePackage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await apiCall('/api/admin/packages', 'POST', {
-        name: pkgName,
-        description: pkgDesc,
-        priceInr: Number(pkgPrice) || 0,
-        originalPriceInr: pkgOrigPrice ? Number(pkgOrigPrice) : null,
-        includes: pkgIncludes.split(',').map((s) => s.trim()).filter(Boolean),
-        isPublished: true,
-      });
-      setPkgName('');
-      setPkgDesc('');
-      setPkgPrice('');
-      setPkgOrigPrice('');
-      setPkgIncludes('');
-      setStatusMsg('Package created.');
-      await onRefresh();
-    } catch (err) {
-      setStatusMsg(err instanceof Error ? err.message : 'Error creating package');
-    }
   };
 
   return (
@@ -408,7 +379,7 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
       </div>
 
       {/* Add Category & Package Forms */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-5">
         <form onSubmit={handleCreateCategory} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
           <h3 className="font-archivo text-sm text-white">Create Service Category</h3>
           <input type="text" required placeholder="Category title" value={catTitle} onChange={(e) => setCatTitle(e.target.value)} className="w-full rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
@@ -420,20 +391,7 @@ export const ServicesManager: React.FC<ServicesManagerProps> = ({
           </button>
         </form>
 
-        <form onSubmit={handleCreatePackage} className="rounded-2xl border border-white/10 bg-[#141417] p-5 space-y-3">
-          <h3 className="font-archivo text-sm text-white">Create Grooming Package ({packages.length} active)</h3>
-          <input type="text" required placeholder="Package name" value={pkgName} onChange={(e) => setPkgName(e.target.value)} className="w-full rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
-          <div className="grid grid-cols-2 gap-2">
-            <input type="number" required placeholder="Price (INR)" value={pkgPrice} onChange={(e) => setPkgPrice(e.target.value)} className="rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white font-mono" />
-            <input type="number" placeholder="Original Price (INR)" value={pkgOrigPrice} onChange={(e) => setPkgOrigPrice(e.target.value)} className="rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white font-mono" />
-          </div>
-          <input type="text" placeholder="Includes (comma-separated)" value={pkgIncludes} onChange={(e) => setPkgIncludes(e.target.value)} className="w-full rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
-          <input type="text" placeholder="Short description" value={pkgDesc} onChange={(e) => setPkgDesc(e.target.value)} className="w-full rounded-xl bg-[#0e0e11] border border-white/10 px-3 py-2 text-xs text-white" />
-          <button type="submit" className="ios-btn-dark-pill !py-2 !px-4 text-xs font-bold">
-            <Plus className="h-3.5 w-3.5 text-bronze" />
-            <span>Create Package</span>
-          </button>
-        </form>
+        <PackageManager csrfToken={csrfToken} packages={packages} r2Configured={r2Configured} onRefresh={onRefresh} />
       </div>
     </div>
   );
